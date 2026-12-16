@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaNura — Plant Leaf Disease Detection</title>
+<meta name="description" content="Upload a leaf photo and get the plant, its condition, confidence, cause, symptoms, treatment and prevention.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-leaf" aria-hidden="true">🌿</span>
+      <span class="brand-text">
+        <strong>SaNura</strong>
+        <small data-i18n="tagline">Plant Leaf Disease Detection</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <span id="model-status" class="status-pill status-unknown" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="model-status-text" data-i18n="checkingModel">Checking model…</span>
+      </span>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">বাংলা</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 data-i18n="heroTitle">Is your leaf healthy?</h1>
+    <p data-i18n="heroText">Take or upload a clear photo of a single leaf. SaNura checks 38 conditions across 14 crops and explains the cause, symptoms, treatment and prevention.</p>
+  </section>
+
+  <section class="card scan-card" aria-labelledby="scan-heading">
+    <h2 id="scan-heading" data-i18n="scanHeading">Scan a leaf</h2>
+
+    <div id="drop-zone" class="drop-zone" tabindex="0" role="button"
+         aria-label="Upload a leaf photo">
+      <div id="drop-empty">
+        <div class="drop-icon" aria-hidden="true">🍃</div>
+        <p class="drop-title" data-i18n="dropTitle">Drag &amp; drop a leaf photo here</p>
+        <p class="drop-sub" data-i18n="dropSub">or use one of the buttons below · JPG, PNG or WebP · max 8 MB</p>
+      </div>
+      <img id="preview" class="preview" alt="Selected leaf photo preview" hidden>
+    </div>
+
+    <div class="scan-actions">
+      <label class="btn btn-secondary" for="file-input">
+        <span aria-hidden="true">🖼️</span> <span data-i18n="choosePhoto">Choose photo</span>
+      </label>
+      <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+      <label class="btn btn-secondary" for="camera-input">
+        <span aria-hidden="true">📷</span> <span data-i18n="takePhoto">Take photo</span>
+      </label>
+      <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+
+      <button id="scan-btn" class="btn btn-primary" type="button" disabled>
+        <span id="scan-btn-text" data-i18n="scanLeaf">Scan leaf</span>
+      </button>
+    </div>
+
+    <p class="photo-tips" data-i18n="photoTips">Tip: one leaf, good light, plain background — like the training photos — gives the most reliable result.</p>
+
+    <div id="error-box" class="error-box" role="alert" hidden></div>
+
+    <div id="result" class="result" hidden>
+      <div id="low-confidence" class="warning-banner" role="alert" hidden>
+        <strong data-i18n="notSureTitle">Not sure about this one.</strong>
+        <span id="low-confidence-text"></span>
+      </div>
+
+      <div class="result-head">
+        <div>
+          <p class="result-label" data-i18n="resultLabel">Result</p>
+          <h3 id="result-title"></h3>
+        </div>
+        <span id="health-badge" class="health-badge"></span>
+      </div>
+
+      <div class="confidence">
+        <div class="confidence-row">
+          <span data-i18n="confidence">Confidence</span>
+          <strong id="confidence-value"></strong>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="confidence-bar" class="bar-fill"></div></div>
+      </div>
+
+      <div class="top3">
+        <h4 data-i18n="top3Heading">Top 3 predictions</h4>
+        <ol id="top3-list" class="top3-list"></ol>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Disease details">
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="cause" data-i18n="tabCause">Cause</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="symptoms" data-i18n="tabSymptoms">Symptoms</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="treatment" data-i18n="tabTreatment">Treatment</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="prevention" data-i18n="tabPrevention">Prevention</button>
+      </div>
+      <div id="tab-panels"></div>
+
+      <button id="scan-another" class="btn btn-secondary" type="button">
+        <span aria-hidden="true">↺</span> <span data-i18n="scanAnother">Scan another leaf</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card library-card" aria-labelledby="library-heading">
+    <div class="library-head">
+      <div>
+        <h2 id="library-heading" data-i18n="libraryHeading">Supported crops &amp; disease library</h2>
+        <p class="library-sub" data-i18n="librarySub">14 crops · 38 classes. Tap any condition to read its guide.</p>
+      </div>
+      <input id="library-search" class="library-search" type="search"
+             data-i18n-placeholder="searchPlaceholder" placeholder="Search crop or disease…"
+             aria-label="Search the disease library">
+    </div>
+    <p id="library-loading" class="library-loading" data-i18n="loadingLibrary">Loading library…</p>
+    <div id="library"></div>
+    <p id="library-empty" class="library-empty" hidden data-i18n="noMatches">No matches. Try another crop or disease name.</p>
+  </section>
+</main>
+
+<div id="guide-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <button id="guide-close" class="modal-close" type="button" aria-label="Close">✕</button>
+    <p class="result-label" data-i18n="guideLabel">Disease guide</p>
+    <h3 id="guide-title"></h3>
+    <span id="guide-badge" class="health-badge"></span>
+    <div id="guide-body" class="guide-body"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p data-i18n="disclaimer">SaNura gives AI-based suggestions, not a professional diagnosis. For severe or uncertain cases, consult a local agricultural extension officer. Always follow pesticide label instructions and local regulations.</p>
+    <p class="footer-links">
+      <a href="/docs">API docs</a> · <a href="/health">/health</a> · <a href="/classes">/classes</a>
+    </p>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

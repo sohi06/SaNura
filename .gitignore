@@ -1,0 +1,31 @@
+# SaNura — keep the repo code-only and light.
+# The trained model (118 MB) is over GitHub's 100 MB file limit,
+# so it stays on your computer / Kaggle, never in git.
+
+# Model files (put cnn_best.keras in backend/models/ locally)
+backend/models/*
+!backend/models/.gitkeep
+*.keras
+*.h5
+*.onnx
+*.tflite
+
+# Python environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local packages / downloads
+*.zip
+
+# Secrets and local config
+.env
+.env.*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

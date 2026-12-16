@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+numpy
+# TensorFlow is needed ONLY to load cnn_best.keras for real predictions.
+# It is imported lazily, so the API/tests run without it.
+# Install the version matching your training environment, e.g.:
+tensorflow
