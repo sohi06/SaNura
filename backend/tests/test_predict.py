@@ -170,8 +170,8 @@ def test_frontend_served_at_root():
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     assert "SaNura" in r.text
-    assert "/static/app.js" in r.text
-    assert "/static/styles.css" in r.text
+    assert "/static/app.js?v=" in r.text  # cache-busted
+    assert "/static/styles.css?v=" in r.text  # cache-busted
 
 
 def test_static_assets_served():
@@ -180,6 +180,10 @@ def test_static_assets_served():
         r = client.get(path)
         assert r.status_code == 200, path
         assert needle in r.text
+    # A class display rule must never override the hidden attribute
+    # (empty modal/nav/logout blocking the page on load).
+    css = client.get("/static/styles.css").text
+    assert "[hidden]{display:none!important}" in css
 
 
 def test_disease_info_returns_all_38():

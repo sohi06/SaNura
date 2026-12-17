@@ -43,6 +43,13 @@ const I18N = {
     footer: "SaNura gives AI-based suggestions, not a professional diagnosis. Compound/medicinal information is educational only, not medical advice.",
     genericCare: "General care", genericCareText: "Water when the top soil dries, give bright light, use well-draining soil, feed lightly every 2-3 weeks in the growing season, remove dead leaves, and check weekly for pests.",
     viewCare: "Care card →", daysOld: "days old",
+    verifyTitle: "Verify your email",
+    verifyEmailNote: "We sent a 6-digit code to your email. Enter it below to activate your account (expires in 15 minutes). Check spam/promotions if you don't see it.",
+    verifyConsoleNote: "Local mode (no email server configured): your 6-digit code was printed in the server CMD/console window where run.bat is running. Enter it below (expires in 15 minutes).",
+    verifyUnknownNote: "Your account is not verified yet. Enter the 6-digit code sent to your email — in local mode it is printed in the server CMD/console window. No code? Use Resend code.",
+    codeLabel: "6-digit verification code", verifyBtn: "Verify & sign in",
+    resendBtn: "Resend code", codeResentEmail: "A new code was sent to your email.",
+    codeResentConsole: "A new code was printed in the server CMD/console window.",
   },
   bn: {
     heroTitle: "Pata scan koro. Gach-ke cheno.",
@@ -83,6 +90,13 @@ const I18N = {
     footer: "SaNura AI-based poramorsho dey, professional diagnosis noy. Compound/oshudhi tothyo shudhu shikkhamulok, medical advice noy.",
     genericCare: "Sadharon jotno", genericCareText: "Uporer mati shukale pani dao, ujjol alo dao, pani-nishkashon hoy emon mati bebohar koro, baronto mousume 2-3 soptahe halka shar dao, mora pata shorao, ar proti soptahe poka ache kina dekho.",
     viewCare: "Care card →", daysOld: "din boyosh",
+    verifyTitle: "Email verify koro",
+    verifyEmailNote: "Tomar email-e 6-digit code pathano hoyeche. Account active korte niche code-ta dao (15 minute-e expire hobe). Na pele spam/promotions folder check koro.",
+    verifyConsoleNote: "Local mode (email server set kora nai): 6-digit code-ta server-er CMD/console window-te print hoyeche, jekhane run.bat cholche. Niche code-ta dao (15 minute-e expire hobe).",
+    verifyUnknownNote: "Tomar account ekhono verified na. Email-e pathano 6-digit code-ta dao — local mode-e code server-er CMD/console window-te print hoy. Code na pele Resend code dao.",
+    codeLabel: "6-digit verification code", verifyBtn: "Verify kore sign in koro",
+    resendBtn: "Abar code pathao", codeResentEmail: "Notun code tomar email-e pathano hoyeche.",
+    codeResentConsole: "Notun code server-er CMD/console window-te print hoyeche.",
   },
 };
 
@@ -122,6 +136,7 @@ async function api(path, opts = {}) {
     const msg = (data && data.detail) || ("Request failed (" + res.status + ")");
     const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
     err.status = res.status;
+    err.code = data && data.code;
     throw err;
   }
   return data;
@@ -234,6 +249,7 @@ function renderAuth() {
           <button type="button" id="tabSignup">${esc(t("signUp"))}</button>
         </div>
         <div id="authError"></div>
+        <div id="verifyBox"></div>
         <form id="authForm">
           <div class="field" id="nameField" hidden>
             <label for="authName">${esc(t("name"))}</label>
@@ -285,17 +301,77 @@ function renderAuth() {
         c.classList.toggle("selected", c === card));
     }));
 
+  const finishLogin = (data) => {
+    localStorage.setItem("sanura_token", data.token);
+    user = data.user;
+    toast(t("welcome") + ", " + user.name + " 🌿");
+    showView("scan");
+  };
+
+  // Email verification step: shown after signup, and when login is
+  // blocked because the account is not verified yet.
+  const showVerify = (email, delivery) => {
+    const note = delivery === "email" ? t("verifyEmailNote")
+      : delivery === "console" ? t("verifyConsoleNote")
+      : t("verifyUnknownNote");
+    document.getElementById("authForm").hidden = true;
+    document.getElementById("verifyBox").innerHTML = `
+      <div class="verify-box">
+        <h3>✉️ ${esc(t("verifyTitle"))}</h3>
+        <p>${esc(note)}</p>
+        <p><b>${esc(email)}</b></p>
+        <div id="verifyError"></div>
+        <form id="verifyForm">
+          <div class="field">
+            <label for="verifyCode">${esc(t("codeLabel"))}</label>
+            <input id="verifyCode" inputmode="numeric" autocomplete="one-time-code"
+                   maxlength="6" pattern="[0-9]{6}" required placeholder="123456">
+          </div>
+          <button class="btn btn-block" type="submit">${esc(t("verifyBtn"))}</button>
+        </form>
+        <button type="button" class="btn btn-light btn-block" id="resendBtn"
+                style="margin-top:8px">${esc(t("resendBtn"))}</button>
+      </div>`;
+    document.getElementById("verifyForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const code = document.getElementById("verifyCode").value.trim();
+      try {
+        finishLogin(await api("/auth/verify",
+          { method: "POST", json: { email, code } }));
+      } catch (e) {
+        document.getElementById("verifyError").innerHTML =
+          `<div class="form-error">${esc(e.message)}</div>`;
+      }
+    });
+    document.getElementById("resendBtn").addEventListener("click", async () => {
+      try {
+        const data = await api("/auth/resend",
+          { method: "POST", json: { email } });
+        toast(data.delivery === "email" ? t("codeResentEmail")
+                                        : t("codeResentConsole"));
+        showVerify(email, data.delivery);
+      } catch (e) {
+        document.getElementById("verifyError").innerHTML =
+          `<div class="form-error">${esc(e.message)}</div>`;
+      }
+    });
+  };
+
   const doAuth = async (payload, path) => {
     const errBox = document.getElementById("authError");
     errBox.innerHTML = "";
     try {
       const data = await api(path, { method: "POST", json: payload });
-      localStorage.setItem("sanura_token", data.token);
-      user = data.user;
-      toast(t("welcome") + ", " + user.name + " 🌿");
-      showView("scan");
+      if (data.verification_required) {   // signup: verify email first
+        showVerify(data.email || payload.email, data.delivery);
+        return;
+      }
+      finishLogin(data);
     } catch (e) {
       errBox.innerHTML = `<div class="form-error">${esc(e.message)}</div>`;
+      if (e.code === "email_not_verified" && payload.email) {
+        showVerify(payload.email, null);
+      }
     }
   };
 

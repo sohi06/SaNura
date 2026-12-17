@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -168,6 +168,24 @@ class LoginBody(BaseModel):
     password: str
 
 
+class VerifyBody(BaseModel):
+    email: str
+    code: str
+
+
+class ResendBody(BaseModel):
+    email: str
+
+
+def _auth_error(e: auth.AuthError):
+    """Auth error as JSON; includes machine-readable code when present
+    (e.g. email_not_verified so the frontend can show the verify step)."""
+    body = {"detail": e.detail}
+    if e.code:
+        body["code"] = e.code
+    return JSONResponse(status_code=e.status, content=body)
+
+
 def _bearer(authorization: str | None) -> str | None:
     if authorization and authorization.lower().startswith("bearer "):
         return authorization[7:].strip()
@@ -183,10 +201,29 @@ def current_user(authorization: str | None = Header(default=None)) -> dict:
 
 @app.post("/auth/signup", status_code=201)
 def signup(body: SignupBody):
+    """Creates an unverified account; a 6-digit code is emailed (or
+    printed to the server console in local dev without SMTP). The
+    account only activates via POST /auth/verify."""
     try:
         return auth.signup(body.name, body.email, body.password, body.role)
     except auth.AuthError as e:
-        raise HTTPException(status_code=e.status, detail=e.detail)
+        return _auth_error(e)
+
+
+@app.post("/auth/verify")
+def verify(body: VerifyBody):
+    try:
+        return auth.verify_email(body.email, body.code)
+    except auth.AuthError as e:
+        return _auth_error(e)
+
+
+@app.post("/auth/resend")
+def resend(body: ResendBody):
+    try:
+        return auth.resend_verification(body.email)
+    except auth.AuthError as e:
+        return _auth_error(e)
 
 
 @app.post("/auth/login")
@@ -194,7 +231,7 @@ def login(body: LoginBody):
     try:
         return auth.login(body.email, body.password)
     except auth.AuthError as e:
-        raise HTTPException(status_code=e.status, detail=e.detail)
+        return _auth_error(e)
 
 
 @app.post("/auth/logout")

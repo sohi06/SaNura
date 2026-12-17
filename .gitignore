@@ -33,3 +33,7 @@ Thumbs.db
 # Local accounts / My Garden database (created on first run)
 backend/*.db
 *.db-journal
+
+# but keep the template
+!.env.example
+!backend/.env.example
