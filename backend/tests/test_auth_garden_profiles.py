@@ -24,6 +24,7 @@ CODES = {}  # email -> last verification code (captured, not emailed)
 @pytest.fixture(autouse=True)
 def temp_db(tmp_path, monkeypatch):
     monkeypatch.setenv("SANURA_DB_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv("EMAIL_VERIFICATION_REQUIRED", "true")
     for var in ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM"]:
         monkeypatch.delenv(var, raising=False)
     CODES.clear()
@@ -362,3 +363,16 @@ def test_jwt_expired_token_rejected():
         expires_delta=timedelta(days=-1))
     assert client.get("/auth/me", headers=auth_header(expired)).status_code == 401
     assert client.get("/garden", headers=auth_header(expired)).status_code == 401
+
+
+def test_signup_without_email_verification_by_default(monkeypatch):
+    # User decision 2026-12-17: verification off for now.
+    monkeypatch.delenv("EMAIL_VERIFICATION_REQUIRED", raising=False)
+    r = signup(email="direct@example.com")
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["verification_required"] is False
+    assert body["token"]
+    r = client.post("/auth/login", json={
+        "email": "direct@example.com", "password": "secret1"})
+    assert r.status_code == 200, r.text

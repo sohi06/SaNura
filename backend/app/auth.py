@@ -176,6 +176,13 @@ class AuthError(Exception):
         self.code = code  # machine-readable, e.g. "email_not_verified"
 
 
+def email_verification_required() -> bool:
+    """Email verification is OFF for now (user decision 2026-12-17).
+    Set EMAIL_VERIFICATION_REQUIRED=true in the environment (with SMTP
+    configured) to turn the 6-digit code flow back on."""
+    return os.environ.get("EMAIL_VERIFICATION_REQUIRED", "").strip().lower() in ("1", "true", "yes")
+
+
 def _validate_signup(name, email, password, role) -> tuple[str, str]:
     name = (name or "").strip()
     email = (email or "").strip().lower()
@@ -448,22 +455,27 @@ def signup(name, email, password, role) -> dict:
             "SELECT id, email_verified FROM users WHERE email = ?", (email,)
         ).fetchone()
         if exists:
-            if not exists["email_verified"]:
+            if email_verification_required() and not exists["email_verified"]:
                 raise AuthError(
                     409, "This email is already registered but not "
                          "verified yet. Enter the verification code, "
                          "or use Resend code.",
                     code="email_not_verified")
             raise AuthError(409, "An account with this email already exists. Try logging in.")
+        required = email_verification_required()
         cur = conn.execute(
             "INSERT INTO users (name, email, password_hash, role, created_at,"
-            " email_verified) VALUES (?, ?, ?, ?, ?, 0)",
-            (name, email, hash_password(password), role, _now().isoformat()),
+            " email_verified) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, email, hash_password(password), role, _now().isoformat(),
+             0 if required else 1),
         )
         user_id = cur.lastrowid
         conn.commit()
-        delivery = _new_code(conn, user_id, email)
         row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not required:
+            return {"verification_required": False,
+                    "token": _issue_token(row), "user": _public_user(row)}
+        delivery = _new_code(conn, user_id, email)
     return {"verification_required": True, "delivery": delivery,
             "email": email, "user": _public_user(row)}
 
@@ -479,11 +491,16 @@ def login(email, password) -> dict:
         ).fetchone()
         if row is None or not verify_password(password, row["password_hash"]):
             raise AuthError(401, "Wrong email or password.")
-        if not row["email_verified"]:
+        if email_verification_required() and not row["email_verified"]:
             raise AuthError(
                 403, "Your email is not verified yet. Enter the 6-digit "
                      "code sent to your email (or use Resend code).",
                 code="email_not_verified")
+        if not row["email_verified"]:
+            # Verification off: activate accounts created while it was on.
+            conn.execute("UPDATE users SET email_verified = 1 WHERE id = ?",
+                         (row["id"],))
+            conn.commit()
         token = _issue_token(row)
     return {"token": token, "user": _public_user(row)}
 
@@ -501,7 +518,9 @@ def user_for_token(token: str | None) -> dict | None:
         row = conn.execute(
             "SELECT * FROM users WHERE id = ?", (payload.get("sub"),)
         ).fetchone()
-        if row is None or not row["email_verified"]:
+        if row is None:
+            return None
+        if email_verification_required() and not row["email_verified"]:
             return None
         if row["email"] != payload.get("email"):
             return None
