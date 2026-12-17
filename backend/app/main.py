@@ -11,17 +11,19 @@ Drop the trained checkpoint at backend/models/cnn_best.keras
 Without it, /predict returns 503 (no fake predictions, ever).
 """
 
+import json
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
-from . import model_loader
+from . import auth, model_loader
 from .model_loader import class_names, disease_info
 from .preprocess import preprocess
 
@@ -37,9 +39,43 @@ DISCLAIMER = (
     "extension officer."
 )
 
+PHARMA_DISCLAIMER = (
+    "Compound and medicinal-use information is for research/education "
+    "only and is not medical advice. Traditional uses are labelled as "
+    "such; consult a qualified pharmacist or physician before using any "
+    "plant preparation."
+)
+
+_PROFILES_PATH = Path(__file__).resolve().parent / "data" / "plant_profiles.json"
+plant_profiles: dict = json.loads(_PROFILES_PATH.read_text(encoding="utf-8"))
+
+# Friendly aliases -> profile key (keys match disease_info plant names).
+_PROFILE_ALIASES = {
+    "bell pepper": "Pepper, bell",
+    "pepper": "Pepper, bell",
+    "capsicum": "Pepper, bell",
+    "corn": "Corn (maize)",
+    "maize": "Corn (maize)",
+    "cherry": "Cherry (including sour)",
+    "sour cherry": "Cherry (including sour)",
+}
+
+
+def find_profile(plant: str) -> dict | None:
+    if plant in plant_profiles:
+        return plant_profiles[plant]
+    key = _PROFILE_ALIASES.get(plant.strip().lower())
+    if key:
+        return plant_profiles[key]
+    for name, profile in plant_profiles.items():
+        if name.lower() == plant.strip().lower():
+            return profile
+    return None
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    auth.init_db()  # accounts + My Garden tables, demo users seeded
     # Load the model once at startup if the file is present.
     if model_loader.model_file_exists():
         model_loader.get_model()
@@ -117,6 +153,111 @@ def disease_info_all():
     return disease_info
 
 
+
+# ------------------------------------------------------------------- auth
+
+class SignupBody(BaseModel):
+    name: str
+    email: str
+    password: str
+    role: str  # "farmer" (chadkrishi) or "pharmacist"
+
+
+class LoginBody(BaseModel):
+    email: str
+    password: str
+
+
+def _bearer(authorization: str | None) -> str | None:
+    if authorization and authorization.lower().startswith("bearer "):
+        return authorization[7:].strip()
+    return None
+
+
+def current_user(authorization: str | None = Header(default=None)) -> dict:
+    user = auth.user_for_token(_bearer(authorization))
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please log in first.")
+    return user
+
+
+@app.post("/auth/signup", status_code=201)
+def signup(body: SignupBody):
+    try:
+        return auth.signup(body.name, body.email, body.password, body.role)
+    except auth.AuthError as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+@app.post("/auth/login")
+def login(body: LoginBody):
+    try:
+        return auth.login(body.email, body.password)
+    except auth.AuthError as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+@app.post("/auth/logout")
+def logout(authorization: str | None = Header(default=None)):
+    auth.logout(_bearer(authorization))
+    return {"status": "ok"}
+
+
+@app.get("/auth/me")
+def me(user: dict = Depends(current_user)):
+    return user
+
+
+# ---------------------------------------------------------- plant profiles
+
+@app.get("/plant-profiles")
+def plant_profiles_all():
+    """Pharmacist knowledge base: compounds, medicines, care (14 crops)."""
+    return {"profiles": list(plant_profiles.values()),
+            "disclaimer": PHARMA_DISCLAIMER}
+
+
+@app.get("/plant-profiles/{plant}")
+def plant_profile_one(plant: str):
+    profile = find_profile(plant)
+    if profile is None:
+        raise HTTPException(status_code=404, detail=f"No plant profile for '{plant}'.")
+    return {**profile, "disclaimer": PHARMA_DISCLAIMER}
+
+
+# --------------------------------------------------------------- My Garden
+
+class GardenBody(BaseModel):
+    plant_name: str
+    crop_type: str = "Custom"
+    planted_date: str | None = None
+    location: str | None = None
+    note: str | None = None
+
+
+@app.get("/garden")
+def garden_list(user: dict = Depends(current_user)):
+    return auth.list_garden(user["id"])
+
+
+@app.post("/garden", status_code=201)
+def garden_add(body: GardenBody, user: dict = Depends(current_user)):
+    try:
+        return auth.add_garden_plant(
+            user["id"], body.plant_name, body.crop_type,
+            body.planted_date, body.location, body.note,
+        )
+    except auth.AuthError as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+
+
+@app.delete("/garden/{plant_id}")
+def garden_delete(plant_id: int, user: dict = Depends(current_user)):
+    if not auth.delete_garden_plant(user["id"], plant_id):
+        raise HTTPException(status_code=404, detail="Plant not found in your garden.")
+    return {"status": "deleted", "id": plant_id}
+
+
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
     if file.content_type not in ALLOWED_CONTENT_TYPES:
@@ -177,6 +318,8 @@ async def predict(file: UploadFile = File(...)):
         "low_confidence": low_confidence,
         "top3": top3,
         "info": disease_info.get(best["label"]),
+        "plant_profile": find_profile(best["plant"]),
+        "pharma_disclaimer": PHARMA_DISCLAIMER,
         "warning": (
             "Low confidence — retake the photo (single leaf, good light, "
             "plain background) or consult an expert."

@@ -8,6 +8,7 @@ TensorFlow installed. The model is loaded once and cached in memory.
 import json
 import logging
 import os
+import shutil
 import tempfile
 import zipfile
 from pathlib import Path
@@ -21,21 +22,27 @@ DATA_DIR = APP_DIR / "data"
 # Expected checkpoint location: backend/models/cnn_best.keras
 # A legacy cnn_best.h5 in the same folder is also accepted automatically.
 # (override with the SANURA_MODEL_PATH environment variable if needed)
-def _find_model_path() -> Path:
-    env_path = os.environ.get("SANURA_MODEL_PATH")
-    if env_path:
-        return Path(env_path)
+def _find_model_path(models_dir: Path | None = None) -> Path:
+    if models_dir is None:
+        env_path = os.environ.get("SANURA_MODEL_PATH")
+        if env_path:
+            return Path(env_path)
+        models_dir = BACKEND_DIR / "models"
     for candidate in (
-        BACKEND_DIR / "models" / "cnn_best.keras",
-        BACKEND_DIR / "models" / "cnn_best.h5",
+        models_dir / "cnn_best.keras",
+        # Windows/Kaggle often leaves a double extension. A .keras file
+        # IS a zip archive, so cnn_best.keras.zip is the same model --
+        # accept it as-is instead of making the user rename it.
+        models_dir / "cnn_best.keras.zip",
+        models_dir / "cnn_best.h5",
         # Unzipped .keras: a folder with config.json, metadata.json,
         # model.weights.h5 (Kaggle sometimes downloads it this way).
-        BACKEND_DIR / "models" / "cnn_best",
-        BACKEND_DIR / "models" / "model.weights.h5",
+        models_dir / "cnn_best",
+        models_dir / "model.weights.h5",
     ):
         if candidate.is_file() or candidate.is_dir():
             return candidate
-    return BACKEND_DIR / "models" / "cnn_best.keras"
+    return models_dir / "cnn_best.keras"
 
 
 MODEL_PATH = _find_model_path()
@@ -116,9 +123,17 @@ def _load_model(tf):
         archive = _keras_archive_from_folder(folder)
         logger.info("Re-zipped unzipped .keras folder %s -> %s", folder, archive)
         return tf.keras.models.load_model(str(archive), compile=False)
+    load_path = MODEL_PATH
+    if MODEL_PATH.name.endswith(".keras.zip"):
+        # Keras checks the extension, so hand it a .keras-named copy.
+        fd, tmp = tempfile.mkstemp(suffix=".keras")
+        os.close(fd)
+        shutil.copyfile(MODEL_PATH, tmp)
+        load_path = Path(tmp)
+        logger.info("Loading %s via temporary copy %s", MODEL_PATH, load_path)
     try:
         # compile=False: inference only, avoids legacy .h5 optimizer issues.
-        return tf.keras.models.load_model(str(MODEL_PATH), compile=False)
+        return tf.keras.models.load_model(str(load_path), compile=False)
     except Exception:
         logger.warning(
             "Full-model load failed for %s — trying weights-only load "
@@ -126,7 +141,7 @@ def _load_model(tf):
             MODEL_PATH,
         )
         model = _build_cnn(tf)
-        model.load_weights(str(MODEL_PATH))
+        model.load_weights(str(load_path))
         logger.info("Loaded weights-only checkpoint into rebuilt CNN.")
         return model
 

@@ -1,458 +1,716 @@
 "use strict";
-/* SaNura frontend — vanilla JS, same-origin API calls (no config needed).
-   All API text is inserted with textContent / DOM building only. */
+/* SaNura SPA — vanilla JS, same-origin API (no config, no CDN).
+   Two portals: farmer (chadkrishi) and pharmacist. Token in localStorage.
+   All API/user text is escaped before insertion (esc()). */
 
 const I18N = {
   en: {
-    tagline: "Plant Leaf Disease Detection",
-    checkingModel: "Checking model…",
-    modelReady: "Model ready",
-    modelNotLoaded: "Model not loaded",
-    heroTitle: "Is your leaf healthy?",
-    heroText: "Take or upload a clear photo of a single leaf. SaNura checks 38 conditions across 14 crops and explains the cause, symptoms, treatment and prevention.",
-    scanHeading: "Scan a leaf",
-    dropTitle: "Drag & drop a leaf photo here",
-    dropSub: "or use one of the buttons below · JPG, PNG or WebP · max 8 MB",
-    choosePhoto: "Choose photo",
-    takePhoto: "Take photo",
-    scanLeaf: "Scan leaf",
-    scanning: "Scanning…",
-    photoTips: "Tip: one leaf, good light, plain background — like the training photos — gives the most reliable result.",
-    notSureTitle: "Not sure about this one.",
-    resultLabel: "Result",
-    confidence: "Confidence",
-    top3Heading: "Top 3 predictions",
-    tabCause: "Cause",
-    tabSymptoms: "Symptoms",
-    tabTreatment: "Treatment",
-    tabPrevention: "Prevention",
-    organic: "Organic / cultural (try first)",
-    chemical: "Chemical",
-    healthy: "Healthy",
-    diseased: "Diseased",
-    severity: "Severity",
-    scanAnother: "Scan another leaf",
-    libraryHeading: "Supported crops & disease library",
-    librarySub: "14 crops · 38 classes. Tap any condition to read its guide.",
-    searchPlaceholder: "Search crop or disease…",
-    loadingLibrary: "Loading library…",
-    noMatches: "No matches. Try another crop or disease name.",
-    guideLabel: "Disease guide",
-    disclaimer: "SaNura gives AI-based suggestions, not a professional diagnosis. For severe or uncertain cases, consult a local agricultural extension officer. Always follow pesticide label instructions and local regulations.",
-    errNoFile: "Please choose a leaf photo first.",
-    errBadType: "Please choose a JPG, PNG or WebP image.",
-    errTooBig: "That image is larger than 8 MB. Please choose a smaller photo.",
-    errModelMissing: "The model is not loaded on the server yet. Put cnn_best.keras in backend/models/ and restart the server, then scan again.",
-    errBadImage: "That photo could not be read. Please try a clear JPG, PNG or WebP leaf photo.",
-    errNetwork: "Could not reach the SaNura server. Make sure it is still running, then try again.",
-    errGeneric: "Something went wrong while scanning. Please try again.",
-    classesWord: "classes",
+    heroTitle: "Scan a leaf. Know your plant.",
+    heroSub: "SaNura identifies plant diseases from a leaf photo — with cause, remedy and prevention for rooftop gardeners (chadkrishi), and compounds, scientific name and medicines for pharmacists.",
+    featScan: "📷 Leaf scan", featGarden: "🪴 My Garden", featPharma: "💊 Compounds & medicines", featLibrary: "📚 Disease library",
+    signIn: "Sign in", signUp: "Create account", logout: "Log out",
+    farmer: "Chadkrishi", farmerDesc: "Rooftop gardener / farmer — disease, cause, remedy, prevention + My Garden care cards.",
+    pharmacist: "Pharmacist", pharmacistDesc: "Compounds, scientific name, medicinal uses and medicines derived from the plant.",
+    choosePortal: "Choose your portal", name: "Your name", email: "Email", password: "Password",
+    demoTitle: "Just testing? One-tap demo login:", demoFarmer: "🌱 Demo Chadkrishi", demoPharma: "💊 Demo Pharmacist",
+    scan: "Scan leaf", garden: "My Garden", library: "Disease library", profiles: "Plant profiles",
+    scanTitleFarmer: "Scan your leaf", scanSubFarmer: "Photo of a single leaf, good light, plain background works best.",
+    scanTitlePharma: "Identify a plant", scanSubPharma: "Scan a leaf to see its scientific name, compounds and medicines derived from it.",
+    dropHere: "Drag & drop a leaf photo here, or", choosePhoto: "📁 Choose photo", camera: "📷 Camera",
+    scanBtn: "🔍 Scan leaf", scanning: "Scanning…", scanAnother: "Scan another leaf",
+    confidence: "Confidence", top3: "Top 3 predictions",
+    healthy: "Healthy", diseased: "Diseased", severity: "Severity",
+    cause: "Cause (karon)", symptoms: "Symptoms", treatment: "Remedy (protikaar)", prevention: "Prevention (protirodh)",
+    organic: "🌿 Organic / cultural (try first)", chemical: "🧪 Chemical (follow label & local rules)",
+    compounds: "Key compounds", compound: "Compound", part: "Plant part", note: "Note",
+    medicinalUses: "Medicinal / traditional uses", medicines: "Medicines & products derived",
+    safety: "Safety notes", scientificName: "Scientific name", family: "Family", origin: "Origin",
+    condition: "Leaf condition", careGuide: "Care guide",
+    watering: "💧 Watering", sunlight: "☀️ Sunlight", soil: "🪨 Soil", fertilizer: "🧪 Fertilizer",
+    pruning: "✂️ Pruning", problems: "🐛 Common problems", harvest: "🧺 Harvest",
+    gardenTitle: "My Garden", gardenSub: "Your rooftop plants. Tap a plant to open its care card.",
+    addPlant: "➕ Add a plant", plantName: "Plant name (e.g. My tomato 1)", cropType: "Crop type",
+    custom: "Custom / other", plantedDate: "Planted date", location: "Location (e.g. rooftop, balcony)",
+    note: "Note (optional)", add: "Add to garden", delete: "Delete",
+    gardenEmpty: "No plants yet. Add your first plant above 🌱",
+    plantedOn: "Planted", searchPlants: "Search plants, compounds, scientific names…",
+    searchDiseases: "Search diseases or crops…",
+    profilesTitle: "Plant profiles", profilesSub: "Compounds, medicines and care for all 14 crops — no scan needed.",
+    libraryTitle: "Disease library", librarySub: "All 38 PlantVillage classes: cause, symptoms, remedy, prevention.",
+    modelReady: "Model ready", modelNot: "Model not loaded",
+    modelNotMsg: "The model is not loaded on the server yet. Put cnn_best.keras (or cnn_best.keras.zip) in backend/models/ and restart the server, then scan again. You can still browse profiles, library and My Garden.",
+    welcome: "Welcome", added: "Plant added to your garden 🌿", deleted: "Plant removed",
+    footer: "SaNura gives AI-based suggestions, not a professional diagnosis. Compound/medicinal information is educational only, not medical advice.",
+    genericCare: "General care", genericCareText: "Water when the top soil dries, give bright light, use well-draining soil, feed lightly every 2-3 weeks in the growing season, remove dead leaves, and check weekly for pests.",
+    viewCare: "Care card →", daysOld: "days old",
   },
   bn: {
-    tagline: "গাছের পাতার রোগ শনাক্তকরণ",
-    checkingModel: "মডেল যাচাই হচ্ছে…",
-    modelReady: "মডেল তৈরি",
-    modelNotLoaded: "মডেল লোড হয়নি",
-    heroTitle: "আপনার পাতাটি কি সুস্থ?",
-    heroText: "একটি পাতার পরিষ্কার ছবি তুলুন বা আপলোড করুন। SaNura ১৪টি ফসলের ৩৮টি অবস্থা যাচাই করে কারণ, লক্ষণ, চিকিৎসা ও প্রতিরোধ জানিয়ে দেবে।",
-    scanHeading: "পাতা স্ক্যান করুন",
-    dropTitle: "পাতার ছবি এখানে টেনে ছাড়ুন",
-    dropSub: "অথবা নিচের বোতাম ব্যবহার করুন · JPG, PNG বা WebP · সর্বোচ্চ 8 MB",
-    choosePhoto: "ছবি বেছে নিন",
-    takePhoto: "ছবি তুলুন",
-    scanLeaf: "স্ক্যান করুন",
-    scanning: "স্ক্যান হচ্ছে…",
-    photoTips: "পরামর্শ: একটি পাতা, ভালো আলো, সাধারণ পটভূমি — প্রশিক্ষণের ছবির মতো হলে ফলাফল সবচেয়ে নির্ভরযোগ্য হয়।",
-    notSureTitle: "এই ফলাফল সম্পর্কে নিশ্চিত নই।",
-    resultLabel: "ফলাফল",
-    confidence: "আস্থা (Confidence)",
-    top3Heading: "সেরা ৩টি পূর্বাভাস",
-    tabCause: "কারণ",
-    tabSymptoms: "লক্ষণ",
-    tabTreatment: "চিকিৎসা",
-    tabPrevention: "প্রতিরোধ",
-    organic: "জৈব / সাংস্কৃতিক (আগে চেষ্টা করুন)",
-    chemical: "রাসায়নিক",
-    healthy: "সুস্থ",
-    diseased: "রোগাক্রান্ত",
-    severity: "তীব্রতা",
-    scanAnother: "আরেকটি পাতা স্ক্যান করুন",
-    libraryHeading: "সমর্থিত ফসল ও রোগের তালিকা",
-    librarySub: "১৪টি ফসল · ৩৮টি ক্লাস। গাইড পড়তে যেকোনো অবস্থায় চাপ দিন।",
-    searchPlaceholder: "ফসল বা রোগ খুঁজুন…",
-    loadingLibrary: "তালিকা লোড হচ্ছে…",
-    noMatches: "কিছু পাওয়া যায়নি। অন্য নাম দিয়ে খুঁজুন।",
-    guideLabel: "রোগের গাইড",
-    disclaimer: "SaNura AI-ভিত্তিক পরামর্শ দেয়, এটি পেশাদার রোগ নির্ণয় নয়। গুরুতর বা অনিশ্চিত ক্ষেত্রে স্থানীয় কৃষি সম্প্রসারণ কর্মকর্তার পরামর্শ নিন। কীটনাশকের লেবেলের নির্দেশনা ও স্থানীয় নিয়ম মেনে চলুন।",
-    errNoFile: "আগে পাতার একটি ছবি বেছে নিন।",
-    errBadType: "JPG, PNG বা WebP ছবি বেছে নিন।",
-    errTooBig: "ছবিটি 8 MB-এর বড়। ছোট ছবি বেছে নিন।",
-    errModelMissing: "সার্ভারে এখনো মডেল লোড হয়নি। backend/models/ ফোল্ডারে cnn_best.keras রেখে সার্ভার রিস্টার্ট করুন, তারপর আবার স্ক্যান করুন।",
-    errBadImage: "ছবিটি পড়া যায়নি। পরিষ্কার JPG, PNG বা WebP পাতার ছবি দিয়ে আবার চেষ্টা করুন।",
-    errNetwork: "SaNura সার্ভারে পৌঁছানো যায়নি। সার্ভার চলছে কিনা দেখে আবার চেষ্টা করুন।",
-    errGeneric: "স্ক্যান করার সময় সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-    classesWord: "ক্লাস",
+    heroTitle: "Pata scan koro. Gach-ke cheno.",
+    heroSub: "SaNura pata-r chobi theke rog chine dey — chadkrishider jonno karon, protikaar o protirodh, ar pharmacist-der jonno compounds, scientific name o medicine-er tothyo.",
+    featScan: "📷 Pata scan", featGarden: "🪴 My Garden", featPharma: "💊 Compounds o medicine", featLibrary: "📚 Rog-er library",
+    signIn: "Sign in", signUp: "Account khulo", logout: "Log out",
+    farmer: "Chadkrishi", farmerDesc: "Chad-bagan / krishi — rog, karon, protikaar, protirodh + My Garden care card.",
+    pharmacist: "Pharmacist", pharmacistDesc: "Compounds, scientific name, oshudhi bebohar o ei gach theke toiri medicine.",
+    choosePortal: "Tomar portal beche nao", name: "Tomar nam", email: "Email", password: "Password",
+    demoTitle: "Shudhu test korte chao? Ek-tap demo login:", demoFarmer: "🌱 Demo Chadkrishi", demoPharma: "💊 Demo Pharmacist",
+    scan: "Pata scan", garden: "My Garden", library: "Rog-er library", profiles: "Gach-er profile",
+    scanTitleFarmer: "Tomar pata scan koro", scanSubFarmer: "Ekta pata, bhalo alo, sadamata background — etei best result ashe.",
+    scanTitlePharma: "Gach chinnito koro", scanSubPharma: "Pata scan kore scientific name, compounds o medicine-er tothyo dekho.",
+    dropHere: "Pata-r chobi ekhane drag & drop koro, ba", choosePhoto: "📁 Chobi beche nao", camera: "📷 Camera",
+    scanBtn: "🔍 Scan koro", scanning: "Scan hocche…", scanAnother: "Arekta pata scan koro",
+    confidence: "Confidence", top3: "Top 3 prediction",
+    healthy: "Sustho", diseased: "Rogakranto", severity: "Severity",
+    cause: "Karon", symptoms: "Lokkhon", treatment: "Protikaar", prevention: "Protirodh",
+    organic: "🌿 Organic / cultural (age eta try koro)", chemical: "🧪 Chemical (label o local niyom mano)",
+    compounds: "Prodhan compounds", compound: "Compound", part: "Gach-er ongsho", note: "Note",
+    medicinalUses: "Oshudhi / oitijjobahi bebohar", medicines: "Ei gach theke toiri medicine o product",
+    safety: "Safety note", scientificName: "Scientific name", family: "Family", origin: "Utpotti",
+    condition: "Pata-r obostha", careGuide: "Jotno guide",
+    watering: "💧 Pani", sunlight: "☀️ Rod", soil: "🪨 Mati", fertilizer: "🧪 Shar",
+    pruning: "✂️ Chatai (pruning)", problems: "🐛 Sadharon somossa", harvest: "🧺 Foshon tola",
+    gardenTitle: "My Garden", gardenSub: "Tomar chad-er gachgulo. Gach-e tap korlei care card khulbe.",
+    addPlant: "➕ Gach jog koro", plantName: "Gach-er nam (jemon: Amar tomato 1)", cropType: "Foshon-er dhoron",
+    custom: "Custom / onno", plantedDate: "Lagano-r tarikh", location: "Jayga (jemon: chad, balcony)",
+    note: "Note (optional)", add: "Garden-e jog koro", delete: "Muche felo",
+    gardenEmpty: "Ekhono kono gach nai. Upor theke prothom gach-ta jog koro 🌱",
+    plantedOn: "Lagano", searchPlants: "Gach, compound, scientific name khujo…",
+    searchDiseases: "Rog ba foshon khujo…",
+    profilesTitle: "Gach-er profile", profilesSub: "14-ti foshon-er compounds, medicine o jotno — scan charai dekha jabe.",
+    libraryTitle: "Rog-er library", librarySub: "38-ti class: karon, lokkhon, protikaar, protirodh.",
+    modelReady: "Model ready", modelNot: "Model load hoyni",
+    modelNotMsg: "Server-e model ekhono load hoyni. cnn_best.keras (ba cnn_best.keras.zip) backend/models/-e rekhe server restart kore abar scan koro. Profile, library o My Garden ekhono bebohar kora jabe.",
+    welcome: "Shagotom", added: "Gach garden-e jog hoyeche 🌿", deleted: "Gach muche fela hoyeche",
+    footer: "SaNura AI-based poramorsho dey, professional diagnosis noy. Compound/oshudhi tothyo shudhu shikkhamulok, medical advice noy.",
+    genericCare: "Sadharon jotno", genericCareText: "Uporer mati shukale pani dao, ujjol alo dao, pani-nishkashon hoy emon mati bebohar koro, baronto mousume 2-3 soptahe halka shar dao, mora pata shorao, ar proti soptahe poka ache kina dekho.",
+    viewCare: "Care card →", daysOld: "din boyosh",
   },
 };
 
-let lang = "en";
-const t = (key) => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+const CROPS = ["Apple","Blueberry","Cherry (including sour)","Corn (maize)","Grape",
+  "Orange","Peach","Pepper, bell","Potato","Raspberry","Soybean","Squash","Strawberry","Tomato"];
+const CROP_EMOJI = {"Apple":"🍎","Blueberry":"🫐","Cherry (including sour)":"🍒",
+  "Corn (maize)":"🌽","Grape":"🍇","Orange":"🍊","Peach":"🍑","Pepper, bell":"🫑",
+  "Potato":"🥔","Raspberry":"🍓","Soybean":"🫘","Squash":"🎃","Strawberry":"🍓",
+  "Tomato":"🍅","Custom":"🌱"};
 
-const $ = (id) => document.getElementById(id);
-const els = {
-  status: $("model-status"),
-  statusText: $("model-status-text"),
-  langToggle: $("lang-toggle"),
-  dropZone: $("drop-zone"),
-  dropEmpty: $("drop-empty"),
-  preview: $("preview"),
-  fileInput: $("file-input"),
-  cameraInput: $("camera-input"),
-  scanBtn: $("scan-btn"),
-  scanBtnText: $("scan-btn-text"),
-  errorBox: $("error-box"),
-  result: $("result"),
-  lowConfidence: $("low-confidence"),
-  lowConfidenceText: $("low-confidence-text"),
-  resultTitle: $("result-title"),
-  healthBadge: $("health-badge"),
-  confidenceValue: $("confidence-value"),
-  confidenceBar: $("confidence-bar"),
-  top3List: $("top3-list"),
-  tabPanels: $("tab-panels"),
-  scanAnother: $("scan-another"),
-  library: $("library"),
-  libraryLoading: $("library-loading"),
-  libraryEmpty: $("library-empty"),
-  librarySearch: $("library-search"),
-  modal: $("guide-modal"),
-  guideTitle: $("guide-title"),
-  guideBadge: $("guide-badge"),
-  guideBody: $("guide-body"),
-  guideClose: $("guide-close"),
-};
+let lang = localStorage.getItem("sanura_lang") || "en";
+let user = null;
+let profilesCache = null;
+let diseaseCache = null;
+let currentView = "scan";
+const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+const $app = () => document.getElementById("app");
 
-let selectedFile = null;
-let previewUrl = null;
-let lastResult = null;
-let diseaseInfo = {};
-let allClasses = [];
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function token() { return localStorage.getItem("sanura_token"); }
 
-/* ---------- small safe-DOM helpers ---------- */
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text != null) node.textContent = text;
-  return node;
-}
-function listOf(items) {
-  const ul = el("ul");
-  (items || []).forEach((item) => ul.appendChild(el("li", null, String(item))));
-  return ul;
-}
-function pct(confidence) {
-  return (Number(confidence) * 100).toFixed(1) + "%";
-}
-function showError(message) {
-  els.errorBox.textContent = message;
-  els.errorBox.hidden = !message;
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (token()) headers["Authorization"] = "Bearer " + token();
+  if (opts.json !== undefined) {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.json);
+    delete opts.json;
+  }
+  const res = await fetch(path, { ...opts, headers });
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* no JSON body */ }
+  if (!res.ok) {
+    const msg = (data && data.detail) || ("Request failed (" + res.status + ")");
+    const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
 }
 
-/* ---------- language ---------- */
-function applyLanguage() {
-  document.documentElement.lang = lang === "bn" ? "bn" : "en";
-  document.querySelectorAll("[data-i18n]").forEach((node) => {
-    node.textContent = t(node.dataset.i18n);
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
-    node.placeholder = t(node.dataset.i18nPlaceholder);
-  });
-  els.langToggle.textContent = lang === "bn" ? "English" : "বাংলা";
-  if (lastResult) renderResult(lastResult);
-  renderLibrary();
-  refreshHealth();
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { el.hidden = true; }, 3200);
 }
-els.langToggle.addEventListener("click", () => {
-  lang = lang === "bn" ? "en" : "bn";
-  applyLanguage();
-});
 
-/* ---------- model status ---------- */
-async function refreshHealth() {
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modalBackdrop").hidden = false;
+}
+function closeModal() { document.getElementById("modalBackdrop").hidden = true; }
+
+async function loadProfiles() {
+  if (!profilesCache) profilesCache = (await api("/plant-profiles")).profiles;
+  return profilesCache;
+}
+async function loadDiseases() {
+  if (!diseaseCache) diseaseCache = await api("/disease-info");
+  return diseaseCache;
+}
+function profileFor(plant) {
+  if (!profilesCache) return null;
+  return profilesCache.find((p) => p.plant === plant) || null;
+}
+
+async function refreshModelPill() {
+  const pill = document.getElementById("modelPill");
   try {
-    const res = await fetch("/health");
-    const data = await res.json();
-    if (data.model_loaded) {
-      els.status.className = "status-pill status-ready";
-      els.statusText.textContent = t("modelReady");
-    } else {
-      els.status.className = "status-pill status-missing";
-      els.statusText.textContent = t("modelNotLoaded");
-    }
+    const h = await api("/health");
+    pill.textContent = h.model_loaded ? "● " + t("modelReady") : "● " + t("modelNot");
+    pill.className = "pill " + (h.model_loaded ? "pill-ready" : "pill-not");
   } catch (e) {
-    els.status.className = "status-pill status-missing";
-    els.statusText.textContent = t("modelNotLoaded");
+    pill.textContent = "● …";
+    pill.className = "pill pill-unknown";
   }
 }
 
-/* ---------- file selection ---------- */
-function setFile(file) {
-  showError("");
-  if (!file) return;
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type) && file.type !== "") {
-    showError(t("errBadType"));
+/* ------------------------------------------------------------ chrome/nav */
+function renderChrome() {
+  const nav = document.getElementById("mainNav");
+  const chip = document.getElementById("userChip");
+  const logoutBtn = document.getElementById("logoutBtn");
+  document.getElementById("langToggle").textContent = lang === "en" ? "বাংলা" : "English";
+  document.getElementById("footerDisclaimer").textContent = t("footer");
+  logoutBtn.textContent = t("logout");
+  if (!user) {
+    nav.hidden = true; chip.hidden = true; logoutBtn.hidden = true;
     return;
   }
-  if (file.size > 8 * 1024 * 1024) {
-    showError(t("errTooBig"));
-    return;
-  }
-  selectedFile = file;
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(file);
-  els.preview.src = previewUrl;
-  els.preview.hidden = false;
-  els.dropEmpty.hidden = true;
-  els.scanBtn.disabled = false;
-}
-els.fileInput.addEventListener("change", () => setFile(els.fileInput.files[0]));
-els.cameraInput.addEventListener("change", () => setFile(els.cameraInput.files[0]));
-els.dropZone.addEventListener("click", () => els.fileInput.click());
-els.dropZone.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    els.fileInput.click();
-  }
-});
-["dragenter", "dragover"].forEach((evt) =>
-  els.dropZone.addEventListener(evt, (e) => {
-    e.preventDefault();
-    els.dropZone.classList.add("drag-over");
-  })
-);
-["dragleave", "drop"].forEach((evt) =>
-  els.dropZone.addEventListener(evt, (e) => {
-    e.preventDefault();
-    els.dropZone.classList.remove("drag-over");
-  })
-);
-els.dropZone.addEventListener("drop", (e) => {
-  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-  setFile(file);
-});
-
-/* ---------- info rendering (tabs + guide share this) ---------- */
-function infoSections(info) {
-  const sections = [];
-  if (!info) return sections;
-  sections.push({ key: "cause", heading: t("tabCause"), body: el("p", null, info.cause || "") });
-  sections.push({ key: "symptoms", heading: t("tabSymptoms"), body: listOf(info.symptoms) });
-
-  const treatment = el("div");
-  const organic = (info.treatment && info.treatment.organic) || [];
-  const chemical = (info.treatment && info.treatment.chemical) || [];
-  if (organic.length) {
-    treatment.appendChild(el("h5", null, "🌱 " + t("organic")));
-    treatment.appendChild(listOf(organic));
-  }
-  if (chemical.length) {
-    treatment.appendChild(el("h5", null, "🧪 " + t("chemical")));
-    treatment.appendChild(listOf(chemical));
-  }
-  sections.push({ key: "treatment", heading: t("tabTreatment"), body: treatment });
-  sections.push({ key: "prevention", heading: t("tabPrevention"), body: listOf(info.prevention) });
-  return sections;
-}
-function setBadge(badge, isHealthy, severity) {
-  badge.className = "health-badge " + (isHealthy ? "badge-healthy" : "badge-diseased");
-  let text = isHealthy ? "✓ " + t("healthy") : "⚠ " + t("diseased");
-  if (!isHealthy && severity) text += " · " + t("severity") + ": " + severity;
-  badge.textContent = text;
+  const items = user.role === "pharmacist"
+    ? [["scan", "🔍 " + t("scan")], ["profiles", "💊 " + t("profiles")],
+       ["garden", "🪴 " + t("garden")], ["library", "📚 " + t("library")]]
+    : [["scan", "🔍 " + t("scan")], ["garden", "🪴 " + t("garden")],
+       ["library", "📚 " + t("library")], ["profiles", "🌿 " + t("profiles")]];
+  nav.innerHTML = items.map(([v, label]) =>
+    `<button type="button" data-view="${v}" class="${currentView === v ? "active" : ""}">${esc(label)}</button>`
+  ).join("");
+  nav.hidden = false;
+  nav.querySelectorAll("button").forEach((b) =>
+    b.addEventListener("click", () => showView(b.dataset.view)));
+  chip.hidden = false;
+  chip.textContent = (user.role === "pharmacist" ? "💊 " : "🌱 ") + user.name;
+  logoutBtn.hidden = false;
 }
 
-/* ---------- tabs ---------- */
-let activeTab = "cause";
-function renderTabs(info) {
-  els.tabPanels.replaceChildren();
-  const sections = infoSections(info);
-  sections.forEach((section) => {
-    const panel = el("div", "tab-panel");
-    panel.dataset.panel = section.key;
-    panel.hidden = section.key !== activeTab;
-    panel.appendChild(section.body);
-    els.tabPanels.appendChild(panel);
+function showView(view) {
+  currentView = view;
+  renderChrome();
+  if (!user) return renderAuth();
+  if (view === "garden") return renderGarden();
+  if (view === "library") return renderLibrary();
+  if (view === "profiles") return renderProfiles();
+  return renderScan();
+}
+
+/* ------------------------------------------------------------------ auth */
+function renderAuth() {
+  renderChrome();
+  let mode = "login";           // login | signup
+  let role = "farmer";          // farmer | pharmacist
+  $app().innerHTML = `
+    <section class="hero">
+      <h1>🌿 ${esc(t("heroTitle"))}</h1>
+      <p>${esc(t("heroSub"))}</p>
+      <div class="hero-features">
+        <span>${esc(t("featScan"))}</span><span>${esc(t("featGarden"))}</span>
+        <span>${esc(t("featPharma"))}</span><span>${esc(t("featLibrary"))}</span>
+      </div>
+    </section>
+    <div class="auth-grid">
+      <section class="card">
+        <h2>${esc(t("choosePortal"))}</h2>
+        <div class="role-cards">
+          <button type="button" class="role-card selected" data-role="farmer">
+            <div class="role-emoji">🌱</div><h3>${esc(t("farmer"))}</h3><p>${esc(t("farmerDesc"))}</p>
+          </button>
+          <button type="button" class="role-card" data-role="pharmacist">
+            <div class="role-emoji">💊</div><h3>${esc(t("pharmacist"))}</h3><p>${esc(t("pharmacistDesc"))}</p>
+          </button>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" id="tabLogin" class="active">${esc(t("signIn"))}</button>
+          <button type="button" id="tabSignup">${esc(t("signUp"))}</button>
+        </div>
+        <div id="authError"></div>
+        <form id="authForm">
+          <div class="field" id="nameField" hidden>
+            <label for="authName">${esc(t("name"))}</label>
+            <input id="authName" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="authEmail">${esc(t("email"))}</label>
+            <input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="authPassword">${esc(t("password"))}</label>
+            <input id="authPassword" type="password" required autocomplete="current-password" minlength="6">
+          </div>
+          <button class="btn btn-block" id="authSubmit" type="submit">${esc(t("signIn"))}</button>
+        </form>
+        <div class="demo-box">
+          <p>${esc(t("demoTitle"))}</p>
+          <div class="demo-btns">
+            <button type="button" class="btn btn-light" id="demoFarmer">${esc(t("demoFarmer"))}</button>
+            <button type="button" class="btn btn-light" id="demoPharma">${esc(t("demoPharma"))}</button>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>🌿 SaNura</h2>
+        <ul class="portal-points">
+          <li><span class="pp-emoji">🌱</span><div><b>${esc(t("farmer"))}</b><span>${esc(t("farmerDesc"))}</span></div></li>
+          <li><span class="pp-emoji">💊</span><div><b>${esc(t("pharmacist"))}</b><span>${esc(t("pharmacistDesc"))}</span></div></li>
+          <li><span class="pp-emoji">🪴</span><div><b>${esc(t("garden"))}</b><span>${esc(t("gardenSub"))}</span></div></li>
+          <li><span class="pp-emoji">📚</span><div><b>${esc(t("library"))}</b><span>${esc(t("librarySub"))}</span></div></li>
+        </ul>
+      </section>
+    </div>`;
+
+  const setMode = (m) => {
+    mode = m;
+    document.getElementById("tabLogin").classList.toggle("active", m === "login");
+    document.getElementById("tabSignup").classList.toggle("active", m === "signup");
+    document.getElementById("nameField").hidden = m !== "signup";
+    document.getElementById("authSubmit").textContent =
+      m === "signup" ? t("signUp") : t("signIn");
+  };
+  document.getElementById("tabLogin").addEventListener("click", () => setMode("login"));
+  document.getElementById("tabSignup").addEventListener("click", () => setMode("signup"));
+  document.querySelectorAll(".role-card").forEach((card) =>
+    card.addEventListener("click", () => {
+      role = card.dataset.role;
+      document.querySelectorAll(".role-card").forEach((c) =>
+        c.classList.toggle("selected", c === card));
+    }));
+
+  const doAuth = async (payload, path) => {
+    const errBox = document.getElementById("authError");
+    errBox.innerHTML = "";
+    try {
+      const data = await api(path, { method: "POST", json: payload });
+      localStorage.setItem("sanura_token", data.token);
+      user = data.user;
+      toast(t("welcome") + ", " + user.name + " 🌿");
+      showView("scan");
+    } catch (e) {
+      errBox.innerHTML = `<div class="form-error">${esc(e.message)}</div>`;
+    }
+  };
+
+  document.getElementById("authForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    if (mode === "signup") {
+      doAuth({ name: document.getElementById("authName").value.trim(),
+               email, password, role }, "/auth/signup");
+    } else {
+      doAuth({ email, password }, "/auth/login");
+    }
   });
-  document.querySelectorAll(".tab").forEach((tab) => {
-    const active = tab.dataset.tab === activeTab;
-    tab.classList.toggle("is-active", active);
-    tab.setAttribute("aria-selected", active ? "true" : "false");
+  document.getElementById("demoFarmer").addEventListener("click", () =>
+    doAuth({ email: "farmer@sanura.demo", password: "farmer123" }, "/auth/login"));
+  document.getElementById("demoPharma").addEventListener("click", () =>
+    doAuth({ email: "pharmacist@sanura.demo", password: "pharma123" }, "/auth/login"));
+}
+
+/* ------------------------------------------------------------------ scan */
+function renderScan() {
+  const pharma = user.role === "pharmacist";
+  $app().innerHTML = `
+    <div class="page-head">
+      <h1>${pharma ? "💊" : "🌱"} ${esc(pharma ? t("scanTitlePharma") : t("scanTitleFarmer"))}</h1>
+      <p>${esc(pharma ? t("scanSubPharma") : t("scanSubFarmer"))}</p>
+    </div>
+    <section class="card">
+      <div id="dropZone" class="drop-zone">
+        <div class="dz-emoji">🍃</div>
+        <p>${esc(t("dropHere"))}</p>
+        <div class="scan-actions">
+          <button type="button" class="btn" id="chooseBtn">${esc(t("choosePhoto"))}</button>
+          <button type="button" class="btn btn-light" id="cameraBtn">${esc(t("camera"))}</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+      </div>
+      <div id="previewBox" style="margin-top:16px"></div>
+      <div id="scanError"></div>
+      <button type="button" class="btn btn-block" id="scanBtn" disabled>${esc(t("scanBtn"))}</button>
+    </section>
+    <div id="resultBox"></div>`;
+
+  let selectedFile = null;
+  const fileInput = document.getElementById("fileInput");
+  const cameraInput = document.getElementById("cameraInput");
+  const scanBtn = document.getElementById("scanBtn");
+
+  const setFile = (file) => {
+    if (!file) return;
+    selectedFile = file;
+    const url = URL.createObjectURL(file);
+    document.getElementById("previewBox").innerHTML =
+      `<img class="preview-img" src="${url}" alt="leaf preview">`;
+    scanBtn.disabled = false;
+    document.getElementById("scanError").innerHTML = "";
+  };
+  document.getElementById("chooseBtn").addEventListener("click", () => fileInput.click());
+  document.getElementById("cameraBtn").addEventListener("click", () => cameraInput.click());
+  fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+  cameraInput.addEventListener("change", () => setFile(cameraInput.files[0]));
+
+  const dz = document.getElementById("dropZone");
+  ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault(); dz.classList.add("dragging");
+  }));
+  ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => {
+    e.preventDefault(); dz.classList.remove("dragging");
+  }));
+  dz.addEventListener("drop", (e) => setFile(e.dataTransfer.files[0]));
+
+  scanBtn.addEventListener("click", async () => {
+    if (!selectedFile) return;
+    scanBtn.disabled = true;
+    scanBtn.innerHTML = `<span class="spinner"></span> ${esc(t("scanning"))}`;
+    document.getElementById("scanError").innerHTML = "";
+    try {
+      const form = new FormData();
+      form.append("file", selectedFile);
+      const result = await api("/predict", { method: "POST", body: form });
+      await loadProfiles();
+      renderResult(result);
+    } catch (e) {
+      const msg = e.status === 503 ? t("modelNotMsg") : e.message;
+      document.getElementById("scanError").innerHTML =
+        `<div class="error-box">${esc(msg)}</div>`;
+    } finally {
+      scanBtn.disabled = false;
+      scanBtn.textContent = t("scanBtn");
+      refreshModelPill();
+    }
   });
 }
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    activeTab = tab.dataset.tab;
-    if (lastResult) renderTabs(lastResult.info);
-  });
-});
 
-/* ---------- result ---------- */
-function renderResult(data) {
-  lastResult = data;
-  els.result.hidden = false;
-  els.resultTitle.textContent = data.plant + " — " + data.condition;
-  const info = data.info || {};
-  setBadge(els.healthBadge, Boolean(info.is_healthy), info.severity);
+function confBar(pct) {
+  return `<div class="conf-bar"><div class="conf-fill" style="width:${Math.max(0, Math.min(100, pct))}%"></div></div>`;
+}
+function listHtml(items) {
+  return "<ul>" + (items || []).map((i) => `<li>${esc(i)}</li>`).join("") + "</ul>";
+}
 
-  els.confidenceValue.textContent = pct(data.confidence);
-  els.confidenceBar.style.width = Math.min(100, Number(data.confidence) * 100) + "%";
-  els.confidenceBar.classList.toggle("low", Boolean(data.low_confidence));
+function renderResult(r) {
+  const pharma = user.role === "pharmacist";
+  const info = r.info || {};
+  const profile = r.plant_profile || profileFor(r.plant);
+  const pct = Math.round(r.confidence * 1000) / 10;
+  const healthy = info.is_healthy;
 
-  if (data.low_confidence) {
-    els.lowConfidence.hidden = false;
-    els.lowConfidenceText.textContent =
-      " " + (data.warning || "");
+  let html = `<section class="card result-card">
+    <h2 style="margin:0 0 4px">${esc(CROP_EMOJI[r.plant] || "🌿")} ${esc(r.plant)} — ${esc(r.condition)}
+      <span class="badge ${healthy ? "badge-healthy" : "badge-diseased"}">${esc(healthy ? t("healthy") : t("diseased"))}</span>
+      ${info.severity ? `<span class="badge badge-sev">${esc(t("severity"))}: ${esc(info.severity)}</span>` : ""}
+    </h2>
+    ${profile ? `<p class="sci-name">${esc(profile.scientific_name)}</p>` : ""}
+    <p style="margin:8px 0 0"><b>${esc(t("confidence"))}: ${pct}%</b></p>
+    ${confBar(pct)}
+    ${r.low_confidence ? `<div class="warning-box">⚠️ ${esc(r.warning || "")}</div>` : ""}
+    <h4>${esc(t("top3"))}</h4>
+    <ul class="top3">${r.top3.map((x) => `
+      <li><span>${esc(x.plant)} — ${esc(x.condition)}</span><b>${(x.confidence * 100).toFixed(1)}%</b>
+      ${confBar(x.confidence * 100)}</li>`).join("")}
+    </ul>`;
+
+  if (pharma && profile) {
+    html += profileDetailHtml(profile, r);
   } else {
-    els.lowConfidence.hidden = true;
+    html += `
+    <div class="tabs" id="resultTabs">
+      <button type="button" data-tab="cause" class="active">${esc(t("cause"))}</button>
+      <button type="button" data-tab="symptoms">${esc(t("symptoms"))}</button>
+      <button type="button" data-tab="treatment">${esc(t("treatment"))}</button>
+      <button type="button" data-tab="prevention">${esc(t("prevention"))}</button>
+      ${profile ? `<button type="button" data-tab="care">${esc(t("careGuide"))}</button>` : ""}
+    </div>
+    <div class="tab-panel" id="tab-cause"><p>${esc(info.cause || "—")}</p></div>
+    <div class="tab-panel" id="tab-symptoms" hidden>${listHtml(info.symptoms)}</div>
+    <div class="tab-panel" id="tab-treatment" hidden>
+      <h4>${esc(t("organic"))}</h4>${listHtml(info.treatment && info.treatment.organic)}
+      <h4>${esc(t("chemical"))}</h4>${listHtml(info.treatment && info.treatment.chemical)}
+    </div>
+    <div class="tab-panel" id="tab-prevention" hidden>${listHtml(info.prevention)}</div>
+    ${profile ? `<div class="tab-panel" id="tab-care" hidden>${careHtml(profile)}</div>` : ""}`;
   }
 
-  els.top3List.replaceChildren();
-  (data.top3 || []).forEach((item, i) => {
-    const li = el("li", "top3-item");
-    const name = el("span", "top3-name");
-    name.appendChild(el("span", "rank", String(i + 1) + "."));
-    name.appendChild(document.createTextNode(item.plant + " — " + item.condition));
-    li.appendChild(name);
-    li.appendChild(el("span", "top3-pct", pct(item.confidence)));
-    const bar = el("div", "bar");
-    const fill = el("div", "bar-fill" + (i === 0 && data.low_confidence ? " low" : ""));
-    fill.style.width = Math.min(100, Number(item.confidence) * 100) + "%";
-    bar.appendChild(fill);
-    li.appendChild(bar);
-    els.top3List.appendChild(li);
-  });
+  html += `
+    <p class="disclaimer">${esc(r.disclaimer || "")}
+    ${pharma ? "<br>" + esc(r.pharma_disclaimer || "") : ""}</p>
+    <button type="button" class="btn btn-light" id="againBtn">${esc(t("scanAnother"))}</button>
+  </section>`;
 
-  renderTabs(data.info);
+  const box = document.getElementById("resultBox");
+  box.innerHTML = html;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("againBtn").addEventListener("click", () => renderScan());
+  const tabs = document.getElementById("resultTabs");
+  if (tabs) {
+    tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      tabs.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+      ["cause", "symptoms", "treatment", "prevention", "care"].forEach((name) => {
+        const panel = document.getElementById("tab-" + name);
+        if (panel) panel.hidden = name !== b.dataset.tab;
+      });
+    }));
+  }
 }
 
-els.scanBtn.addEventListener("click", async () => {
-  if (!selectedFile) {
-    showError(t("errNoFile"));
-    return;
-  }
-  showError("");
-  els.scanBtn.disabled = true;
-  els.scanBtnText.textContent = t("scanning");
-  try {
-    const form = new FormData();
-    form.append("file", selectedFile);
-    const res = await fetch("/predict", { method: "POST", body: form });
-    let data = null;
-    try { data = await res.json(); } catch (e) { /* non-JSON error */ }
-    if (!res.ok) {
-      if (res.status === 503) showError(t("errModelMissing"));
-      else if (res.status === 413) showError(t("errTooBig"));
-      else if (res.status === 400) showError(t("errBadImage"));
-      else showError((data && data.detail) || t("errGeneric"));
-      refreshHealth();
+function careHtml(profile) {
+  const c = profile.care || {};
+  const item = (label, val) =>
+    `<div class="care-item"><b>${esc(label)}</b><p>${esc(val || "—")}</p></div>`;
+  return `<div class="care-grid">
+    ${item(t("watering"), c.watering)}${item(t("sunlight"), c.sunlight)}
+    ${item(t("soil"), c.soil)}${item(t("fertilizer"), c.fertilizer)}
+    ${item(t("pruning"), c.pruning)}${item(t("problems"), c.common_problems)}
+    ${item(t("harvest"), c.harvest)}
+  </div>`;
+}
+
+function profileDetailHtml(p, scanResult) {
+  const rows = (p.compounds || []).map((c) =>
+    `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.part)}</td><td>${esc(c.note)}</td></tr>`).join("");
+  return `
+    <div class="meta-grid">
+      <div><b>${esc(t("scientificName"))}</b><span class="sci-name">${esc(p.scientific_name)}</span></div>
+      <div><b>${esc(t("family"))}</b>${esc(p.family)}</div>
+      <div><b>${esc(t("origin"))}</b>${esc(p.origin)}</div>
+      ${scanResult ? `<div><b>${esc(t("condition"))}</b>${esc(scanResult.condition)}</div>` : ""}
+    </div>
+    <p>${esc(p.description || "")}</p>
+    <h3>🧪 ${esc(t("compounds"))}</h3>
+    <table class="compounds"><thead><tr>
+      <th>${esc(t("compound"))}</th><th>${esc(t("part"))}</th><th>${esc(t("note"))}</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+    <h3>💊 ${esc(t("medicines"))}</h3>${listHtml(p.medicines_products)}
+    <h3>🌿 ${esc(t("medicinalUses"))}</h3>${listHtml(p.medicinal_uses)}
+    <h3>⚠️ ${esc(t("safety"))}</h3>${listHtml(p.safety_notes)}
+    <h3>🪴 ${esc(t("careGuide"))}</h3>${careHtml(p)}`;
+}
+
+/* -------------------------------------------------------------- My Garden */
+async function renderGarden() {
+  $app().innerHTML = `
+    <div class="page-head"><h1>🪴 ${esc(t("gardenTitle"))}</h1><p>${esc(t("gardenSub"))}</p></div>
+    <section class="card">
+      <h2>${esc(t("addPlant"))}</h2>
+      <div id="gardenError"></div>
+      <form id="gardenForm">
+        <div class="garden-form-grid">
+          <div class="field"><label>${esc(t("plantName"))}</label>
+            <input id="gName" required maxlength="80"></div>
+          <div class="field"><label>${esc(t("cropType"))}</label>
+            <select id="gCrop">
+              ${CROPS.map((c) => `<option value="${esc(c)}">${esc(CROP_EMOJI[c] || "🌿")} ${esc(c)}</option>`).join("")}
+              <option value="Custom">🌱 ${esc(t("custom"))}</option>
+            </select></div>
+          <div class="field"><label>${esc(t("plantedDate"))}</label>
+            <input id="gDate" type="date"></div>
+          <div class="field"><label>${esc(t("location"))}</label>
+            <input id="gLocation" maxlength="80"></div>
+        </div>
+        <div class="field"><label>${esc(t("note"))}</label>
+          <textarea id="gNote" rows="2" maxlength="300"></textarea></div>
+        <button class="btn" type="submit">${esc(t("add"))}</button>
+      </form>
+    </section>
+    <div id="gardenGrid" style="margin-top:18px"></div>`;
+
+  await loadProfiles();
+  const load = async () => {
+    const plants = await api("/garden");
+    const grid = document.getElementById("gardenGrid");
+    if (!plants.length) {
+      grid.innerHTML = `<div class="card empty-state"><div class="es-emoji">🪴</div><p>${esc(t("gardenEmpty"))}</p></div>`;
       return;
     }
-    activeTab = "cause";
-    renderResult(data);
-    els.result.scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (e) {
-    showError(t("errNetwork"));
-  } finally {
-    els.scanBtn.disabled = false;
-    els.scanBtnText.textContent = t("scanLeaf");
-  }
-});
+    grid.innerHTML = `<div class="grid">${plants.map((p) => {
+      let age = "";
+      if (p.planted_date) {
+        const days = Math.floor((Date.now() - new Date(p.planted_date)) / 86400000);
+        if (days >= 0) age = ` · ${days} ${t("daysOld")}`;
+      }
+      return `<div class="plant-card" data-id="${p.id}" role="button" tabindex="0">
+        <div class="pc-emoji">${esc(CROP_EMOJI[p.crop_type] || "🌱")}</div>
+        <h3>${esc(p.plant_name)}</h3>
+        <p>${esc(p.crop_type)}${p.location ? " · 📍 " + esc(p.location) : ""}</p>
+        ${p.planted_date ? `<p>${esc(t("plantedOn"))}: ${esc(p.planted_date)}${esc(age)}</p>` : ""}
+        ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+        <div class="pc-actions">
+          <button type="button" class="btn btn-light btn-small" data-care="${p.id}">${esc(t("viewCare"))}</button>
+          <button type="button" class="btn btn-danger btn-small" data-del="${p.id}">${esc(t("delete"))}</button>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
 
-els.scanAnother.addEventListener("click", () => {
-  selectedFile = null;
-  lastResult = null;
-  els.fileInput.value = "";
-  els.cameraInput.value = "";
-  els.preview.hidden = true;
-  els.preview.removeAttribute("src");
-  els.dropEmpty.hidden = false;
-  els.result.hidden = true;
-  els.scanBtn.disabled = true;
-  showError("");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-/* ---------- disease library ---------- */
-function renderLibrary() {
-  const query = (els.librarySearch.value || "").trim().toLowerCase();
-  els.library.replaceChildren();
-  const byPlant = new Map();
-  allClasses.forEach((c) => {
-    const haystack = (c.plant + " " + c.condition + " " + c.label).toLowerCase();
-    if (query && !haystack.includes(query)) return;
-    if (!byPlant.has(c.plant)) byPlant.set(c.plant, []);
-    byPlant.get(c.plant).push(c);
-  });
-  let shown = 0;
-  byPlant.forEach((classes, plant) => {
-    const group = el("div", "crop-group");
-    const heading = el("h3", null, plant + " ");
-    heading.appendChild(el("span", "crop-count", "(" + classes.length + " " + t("classesWord") + ")"));
-    group.appendChild(heading);
-    const grid = el("div", "class-grid");
-    classes.forEach((c) => {
-      shown += 1;
-      const card = el("button", "class-card");
-      card.type = "button";
-      card.appendChild(el("span", "class-name", c.condition));
-      card.appendChild(el("span", "dot " + (c.is_healthy ? "dot-healthy" : "dot-diseased")));
-      card.addEventListener("click", () => openGuide(c));
-      grid.appendChild(card);
+    const openCare = (p) => {
+      const profile = profileFor(p.crop_type);
+      openModal(`
+        <h2 style="margin-top:0">${esc(CROP_EMOJI[p.crop_type] || "🌱")} ${esc(p.plant_name)}</h2>
+        <p style="color:var(--muted)">${esc(p.crop_type)}
+          ${profile ? ` · <span class="sci-name">${esc(profile.scientific_name)}</span>` : ""}
+          ${p.location ? " · 📍 " + esc(p.location) : ""}
+          ${p.planted_date ? `<br>${esc(t("plantedOn"))}: ${esc(p.planted_date)}` : ""}
+          ${p.note ? `<br>${esc(p.note)}` : ""}</p>
+        <h3>🪴 ${esc(t("careGuide"))}</h3>
+        ${profile ? careHtml(profile)
+                  : `<div class="care-item"><b>${esc(t("genericCare"))}</b><p>${esc(t("genericCareText"))}</p></div>`}
+        ${profile ? `<h3>⚠️ ${esc(t("safety"))}</h3>${listHtml(profile.safety_notes)}` : ""}`);
+    };
+    grid.querySelectorAll(".plant-card").forEach((card) => {
+      const p = plants.find((x) => x.id === Number(card.dataset.id));
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-del]")) return;
+        openCare(p);
+      });
     });
-    group.appendChild(grid);
-    els.library.appendChild(group);
-  });
-  els.libraryEmpty.hidden = shown !== 0;
-}
-els.librarySearch.addEventListener("input", renderLibrary);
+    grid.querySelectorAll("[data-del]").forEach((b) =>
+      b.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await api("/garden/" + b.dataset.del, { method: "DELETE" });
+        toast(t("deleted"));
+        load();
+      }));
+  };
 
-async function loadLibrary() {
-  try {
-    const [classesRes, infoRes] = await Promise.all([
-      fetch("/classes"),
-      fetch("/disease-info"),
-    ]);
-    allClasses = await classesRes.json();
-    diseaseInfo = await infoRes.json();
-  } catch (e) {
-    allClasses = [];
-    diseaseInfo = {};
-  }
-  els.libraryLoading.hidden = true;
-  renderLibrary();
+  document.getElementById("gardenForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try {
+      await api("/garden", { method: "POST", json: {
+        plant_name: document.getElementById("gName").value.trim(),
+        crop_type: document.getElementById("gCrop").value,
+        planted_date: document.getElementById("gDate").value || null,
+        location: document.getElementById("gLocation").value.trim() || null,
+        note: document.getElementById("gNote").value.trim() || null,
+      }});
+      ev.target.reset();
+      toast(t("added"));
+      load();
+    } catch (e) {
+      document.getElementById("gardenError").innerHTML =
+        `<div class="form-error">${esc(e.message)}</div>`;
+    }
+  });
+  await load();
 }
 
-/* ---------- guide modal ---------- */
-function openGuide(cls) {
-  const info = diseaseInfo[cls.label] || {};
-  els.guideTitle.textContent = cls.plant + " — " + cls.condition;
-  setBadge(els.guideBadge, Boolean(cls.is_healthy), info.severity);
-  els.guideBody.replaceChildren();
-  infoSections(info).forEach((section) => {
-    els.guideBody.appendChild(el("h5", null, section.heading));
-    els.guideBody.appendChild(section.body);
-  });
-  els.modal.hidden = false;
-  els.guideClose.focus();
+/* --------------------------------------------------------- plant profiles */
+async function renderProfiles() {
+  const profiles = await loadProfiles();
+  $app().innerHTML = `
+    <div class="page-head"><h1>💊 ${esc(t("profilesTitle"))}</h1><p>${esc(t("profilesSub"))}</p></div>
+    <div class="search-row"><input id="profileSearch" type="search" placeholder="${esc(t("searchPlants"))}"></div>
+    <div id="profileGrid"></div>`;
+  const draw = (q) => {
+    const needle = q.trim().toLowerCase();
+    const hits = profiles.filter((p) => !needle ||
+      JSON.stringify(p).toLowerCase().includes(needle));
+    document.getElementById("profileGrid").innerHTML =
+      `<div class="grid">${hits.map((p) => `
+        <button type="button" class="plant-card" data-plant="${esc(p.plant)}">
+          <div class="pc-emoji">${esc(CROP_EMOJI[p.plant] || "🌿")}</div>
+          <h3>${esc(p.plant)}</h3>
+          <p class="sci-name">${esc(p.scientific_name)}</p>
+          <p>${esc(p.family)} · ${esc(p.origin)}</p>
+          <p>🧪 ${esc((p.compounds || []).slice(0, 3).map((c) => c.name).join(", "))}…</p>
+        </button>`).join("")}</div>`;
+    document.querySelectorAll("[data-plant]").forEach((card) =>
+      card.addEventListener("click", () => {
+        const p = profileFor(card.dataset.plant);
+        openModal(`<h2 style="margin-top:0">${esc(CROP_EMOJI[p.plant] || "🌿")} ${esc(p.plant)}</h2>
+          ${profileDetailHtml(p, null)}
+          <p class="disclaimer">${esc(t("footer"))}</p>`);
+      }));
+  };
+  draw("");
+  document.getElementById("profileSearch").addEventListener("input", (e) => draw(e.target.value));
 }
-function closeGuide() {
-  els.modal.hidden = true;
+
+/* --------------------------------------------------------- disease library */
+async function renderLibrary() {
+  const diseases = await loadDiseases();
+  $app().innerHTML = `
+    <div class="page-head"><h1>📚 ${esc(t("libraryTitle"))}</h1><p>${esc(t("librarySub"))}</p></div>
+    <div class="search-row"><input id="diseaseSearch" type="search" placeholder="${esc(t("searchDiseases"))}"></div>
+    <div id="libraryBox"></div>`;
+  const draw = (q) => {
+    const needle = q.trim().toLowerCase();
+    const groups = {};
+    Object.entries(diseases).forEach(([label, info]) => {
+      const hay = (label + " " + info.plant + " " + info.condition).toLowerCase();
+      if (needle && !hay.includes(needle)) return;
+      (groups[info.plant] = groups[info.plant] || []).push([label, info]);
+    });
+    document.getElementById("libraryBox").innerHTML =
+      Object.entries(groups).map(([plant, items]) => `
+        <section class="library-group">
+          <h3>${esc(CROP_EMOJI[plant] || "🌿")} ${esc(plant)}</h3>
+          <div class="grid">${items.map(([label, info]) => `
+            <button type="button" class="plant-card" data-label="${esc(label)}">
+              <h3>${esc(info.condition)}</h3>
+              <p><span class="badge ${info.is_healthy ? "badge-healthy" : "badge-diseased"}">
+                ${esc(info.is_healthy ? t("healthy") : t("diseased"))}</span>
+                ${info.severity ? `<span class="badge badge-sev">${esc(info.severity)}</span>` : ""}</p>
+            </button>`).join("")}
+          </div>
+        </section>`).join("") ||
+      `<div class="card empty-state"><div class="es-emoji">🔍</div></div>`;
+    document.querySelectorAll("[data-label]").forEach((card) =>
+      card.addEventListener("click", () => {
+        const info = diseases[card.dataset.label];
+        openModal(`
+          <h2 style="margin-top:0">${esc(CROP_EMOJI[info.plant] || "🌿")} ${esc(info.plant)} — ${esc(info.condition)}</h2>
+          <h3>${esc(t("cause"))}</h3><p>${esc(info.cause || "—")}</p>
+          <h3>${esc(t("symptoms"))}</h3>${listHtml(info.symptoms)}
+          <h3>${esc(t("treatment"))}</h3>
+          <h4>${esc(t("organic"))}</h4>${listHtml(info.treatment && info.treatment.organic)}
+          <h4>${esc(t("chemical"))}</h4>${listHtml(info.treatment && info.treatment.chemical)}
+          <h3>${esc(t("prevention"))}</h3>${listHtml(info.prevention)}`);
+      }));
+  };
+  draw("");
+  document.getElementById("diseaseSearch").addEventListener("input", (e) => draw(e.target.value));
 }
-els.guideClose.addEventListener("click", closeGuide);
-els.modal.querySelector("[data-close-modal]").addEventListener("click", closeGuide);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !els.modal.hidden) closeGuide();
+
+/* ------------------------------------------------------------------- boot */
+document.getElementById("modalClose").addEventListener("click", closeModal);
+document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "modalBackdrop") closeModal();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+document.getElementById("langToggle").addEventListener("click", () => {
+  lang = lang === "en" ? "bn" : "en";
+  localStorage.setItem("sanura_lang", lang);
+  refreshModelPill();
+  showView(user ? currentView : "scan");
+});
+document.getElementById("brandLink").addEventListener("click", (e) => {
+  e.preventDefault();
+  showView(user ? "scan" : "auth");
+});
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  try { await api("/auth/logout", { method: "POST" }); } catch (e) { /* already out */ }
+  localStorage.removeItem("sanura_token");
+  user = null;
+  renderAuth();
 });
 
-/* ---------- init ---------- */
-refreshHealth();
-loadLibrary();
+(async function boot() {
+  refreshModelPill();
+  if (token()) {
+    try { user = await api("/auth/me"); } catch (e) {
+      localStorage.removeItem("sanura_token");
+      user = null;
+    }
+  }
+  if (user) showView("scan"); else renderAuth();
+})();

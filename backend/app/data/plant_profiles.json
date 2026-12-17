@@ -1,0 +1,793 @@
+{
+  "Apple": {
+    "plant": "Apple",
+    "scientific_name": "Malus domestica",
+    "family": "Rosaceae",
+    "origin": "Central Asia (Kazakhstan region)",
+    "description": "One of the world's most widely grown temperate fruit trees; thousands of cultivars bred for sweet, crisp fruit.",
+    "compounds": [
+      {
+        "name": "Quercetin",
+        "part": "Peel",
+        "note": "Flavonol antioxidant concentrated in the skin"
+      },
+      {
+        "name": "Phloridzin (phlorizin)",
+        "part": "Leaves, bark, root",
+        "note": "Dihydrochalcone; historically the lead compound that inspired modern SGLT2-inhibitor diabetes drugs"
+      },
+      {
+        "name": "Chlorogenic acid",
+        "part": "Fruit flesh",
+        "note": "Phenolic acid antioxidant"
+      },
+      {
+        "name": "Pectin",
+        "part": "Fruit (especially pomace)",
+        "note": "Soluble fibre; forms gels"
+      },
+      {
+        "name": "Malic acid",
+        "part": "Fruit",
+        "note": "Main organic acid giving tartness"
+      },
+      {
+        "name": "Ursolic acid",
+        "part": "Peel wax",
+        "note": "Triterpenoid studied for metabolic effects"
+      }
+    ],
+    "medicinal_uses": [
+      "Pectin used traditionally for mild diarrhoea and as dietary fibre",
+      "Apple cider vinegar used traditionally; evidence for blood-sugar effects is limited",
+      "Polyphenol-rich diet associated with cardiovascular health in observational studies"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly extracted from apple",
+      "Pharmaceutical/food-grade pectin (gelling agent, fibre supplements)",
+      "Apple cider vinegar and apple polyphenol supplements",
+      "Phloridzin is a research chemical; related synthetic SGLT2 inhibitors (e.g. dapagliflozin) were inspired by its structure, not made from apples"
+    ],
+    "safety_notes": [
+      "Seeds contain small amounts of amygdalin (cyanogenic) — do not eat large quantities of seeds",
+      "Apple allergy can cross-react with birch pollen (oral allergy syndrome)"
+    ],
+    "care": {
+      "watering": "Deep watering 2-3 times a week in pots; keep soil evenly moist, not soggy",
+      "sunlight": "Full sun, at least 6-8 hours daily",
+      "soil": "Well-draining loam, pH 6.0-6.5; large pot (40L+) for rooftop dwarf varieties",
+      "fertilizer": "Balanced NPK in spring; compost mulch yearly; avoid excess nitrogen (soft, disease-prone growth)",
+      "pruning": "Prune in late winter: remove crossing/dead wood, keep an open centre for airflow",
+      "common_problems": "Apple scab, powdery mildew, aphids, codling moth — clear fallen leaves to break disease cycles",
+      "harvest": "Pick when fruit twists off easily and seeds are brown; store cool"
+    }
+  },
+  "Blueberry": {
+    "plant": "Blueberry",
+    "scientific_name": "Vaccinium corymbosum (highbush)",
+    "family": "Ericaceae",
+    "origin": "North America",
+    "description": "Acid-loving shrub grown for antioxidant-rich blue berries; dwarf varieties suit rooftop pots.",
+    "compounds": [
+      {
+        "name": "Anthocyanins",
+        "part": "Fruit skin",
+        "note": "Blue pigments; antioxidant, studied for eye and vascular health"
+      },
+      {
+        "name": "Chlorogenic acid",
+        "part": "Fruit, leaves",
+        "note": "Phenolic antioxidant"
+      },
+      {
+        "name": "Pterostilbene",
+        "part": "Fruit (small amounts)",
+        "note": "Stilbenoid related to resveratrol, found in Vaccinium species"
+      },
+      {
+        "name": "Vitamin C & K, manganese",
+        "part": "Fruit",
+        "note": "Essential micronutrients"
+      }
+    ],
+    "medicinal_uses": [
+      "Blueberry/bilberry extracts traditionally used for eye strain and circulation",
+      "Studied for cognition and cardiometabolic markers; evidence is promising but not conclusive"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly derived from blueberry",
+      "Blueberry extract and powder supplements",
+      "Note: most 'bilberry' eye products use Vaccinium myrtillus, a different species"
+    ],
+    "safety_notes": [
+      "Generally safe as food; large supplement doses may interact with blood thinners (vitamin K content is modest)",
+      "Wash berries; mouldy fruit should be discarded"
+    ],
+    "care": {
+      "watering": "Keep consistently moist with rainwater if possible; blueberries hate alkaline tap water and dry roots",
+      "sunlight": "Full sun 6+ hours; light afternoon shade in very hot climates",
+      "soil": "Very acidic, free-draining mix pH 4.5-5.5 (peat/coir + pine bark); this is the #1 success factor",
+      "fertilizer": "Acid-loving (ericaceous) fertiliser in spring; never lime",
+      "pruning": "Remove old, weak canes after fruiting; light shaping only",
+      "common_problems": "Chlorosis (yellow leaves) from high pH, birds eating fruit (use netting), root rot in wet soil",
+      "harvest": "Pick fully blue berries a few days after they colour for best sweetness"
+    }
+  },
+  "Cherry (including sour)": {
+    "plant": "Cherry (including sour)",
+    "scientific_name": "Prunus avium (sweet) / Prunus cerasus (sour)",
+    "family": "Rosaceae",
+    "origin": "Europe and western Asia",
+    "description": "Stone fruit tree; sour (tart) cherries are the type most used in juices and supplements.",
+    "compounds": [
+      {
+        "name": "Anthocyanins (cyanidin glycosides)",
+        "part": "Fruit skin",
+        "note": "Red pigments; anti-inflammatory activity in studies"
+      },
+      {
+        "name": "Melatonin",
+        "part": "Tart cherry fruit",
+        "note": "Small natural amounts; basis of sleep-related marketing"
+      },
+      {
+        "name": "Quercetin & hydroxycinnamic acids",
+        "part": "Fruit",
+        "note": "Phenolic antioxidants"
+      },
+      {
+        "name": "Potassium",
+        "part": "Fruit",
+        "note": "Electrolyte mineral"
+      }
+    ],
+    "medicinal_uses": [
+      "Tart cherry juice/concentrate studied for sleep quality and exercise recovery (evidence limited/mixed)",
+      "Cherry stalks traditionally brewed as a mild diuretic tea in some regions",
+      "Studied for gout flare frequency in observational research"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly derived from cherry",
+      "Tart cherry juice, concentrate and capsule supplements",
+      "Cherry flavourings and colourings in foods/cough syrups (usually synthetic or extract-based)"
+    ],
+    "safety_notes": [
+      "Pits/kernels contain amygdalin — do not crush or eat them",
+      "Cherry juice is sugary; caution for people with diabetes"
+    ],
+    "care": {
+      "watering": "Regular deep watering; avoid wetting foliage; consistent moisture prevents fruit cracking",
+      "sunlight": "Full sun 6-8 hours",
+      "soil": "Well-draining loam pH 6.0-7.0; dwarf rootstock in a large pot for rooftops",
+      "fertilizer": "Balanced fertiliser in early spring; compost mulch",
+      "pruning": "Prune after harvest (summer) to reduce silver-leaf disease risk; remove dead wood",
+      "common_problems": "Birds (net the tree), aphids, bacterial canker, brown rot in wet weather",
+      "harvest": "Pick with stalks attached when fully coloured; eat or process quickly"
+    }
+  },
+  "Corn (maize)": {
+    "plant": "Corn (maize)",
+    "scientific_name": "Zea mays",
+    "family": "Poaceae (grass family)",
+    "origin": "Mesoamerica (domesticated from teosinte in Mexico)",
+    "description": "Staple cereal grown worldwide; sweet corn is the garden type, field corn is processed into starch, oil and syrups.",
+    "compounds": [
+      {
+        "name": "Lutein & zeaxanthin",
+        "part": "Kernels",
+        "note": "Carotenoids important for eye health"
+      },
+      {
+        "name": "Ferulic acid",
+        "part": "Bran/pericarp",
+        "note": "Phenolic antioxidant bound to cell walls"
+      },
+      {
+        "name": "Maysin",
+        "part": "Silk",
+        "note": "Flavone studied for anti-inflammatory effects"
+      },
+      {
+        "name": "Anthocyanins",
+        "part": "Purple corn kernels",
+        "note": "Pigments used as natural colourant"
+      },
+      {
+        "name": "Phytosterols",
+        "part": "Corn oil",
+        "note": "Plant sterols that reduce cholesterol absorption"
+      },
+      {
+        "name": "Starch",
+        "part": "Kernels",
+        "note": "Main energy store; huge industrial/pharma use"
+      }
+    ],
+    "medicinal_uses": [
+      "Corn silk traditionally brewed as a tea for urinary discomfort (evidence limited)",
+      "Corn oil phytosterols help lower LDL cholesterol as part of diet"
+    ],
+    "medicines_products": [
+      "Corn starch — widely used tablet/capsule excipient and dusting powder base",
+      "Dextrose (glucose) made from corn starch — used in IV fluids and oral rehydration",
+      "Corn syrup / high-fructose corn syrup (food industry)",
+      "Zein (corn protein) — tablet coatings and biodegradable films",
+      "Corn silk supplements/teas (traditional use)"
+    ],
+    "safety_notes": [
+      "Corn allergy is uncommon but real",
+      "Mouldy corn can contain mycotoxins (e.g. aflatoxin) — discard mouldy cobs/grain",
+      "High-fructose corn syrup overconsumption is linked to metabolic problems"
+    ],
+    "care": {
+      "watering": "Thirsty plant: water deeply, especially at tasselling; mulch to hold moisture",
+      "sunlight": "Full sun all day; plant in blocks (not single rows) for wind pollination",
+      "soil": "Rich, well-draining soil pH 5.8-7.0; big pots or grow bags on rooftops",
+      "fertilizer": "Heavy nitrogen feeder: compost + nitrogen feed at knee-height and tasselling",
+      "pruning": "No pruning; remove side suckers only if crowding (optional)",
+      "common_problems": "Corn borer, aphids, rust, smut; poor pollination gives patchy cobs",
+      "harvest": "Sweet corn: pick when silks brown and kernels squirt milky juice when pressed"
+    }
+  },
+  "Grape": {
+    "plant": "Grape",
+    "scientific_name": "Vitis vinifera",
+    "family": "Vitaceae",
+    "origin": "Mediterranean / Caucasus region",
+    "description": "Woody vine grown for table grapes, raisins and wine; leaves also used in cooking.",
+    "compounds": [
+      {
+        "name": "Resveratrol",
+        "part": "Berry skin",
+        "note": "Stilbenoid antioxidant; heavily researched, low natural dose"
+      },
+      {
+        "name": "Proanthocyanidins",
+        "part": "Seeds",
+        "note": "Condensed tannins; antioxidant grape-seed extract"
+      },
+      {
+        "name": "Quercetin",
+        "part": "Skin, leaves",
+        "note": "Flavonol antioxidant"
+      },
+      {
+        "name": "Tartaric acid",
+        "part": "Fruit",
+        "note": "Main acid; cream of tartar source"
+      },
+      {
+        "name": "Anthocyanins",
+        "part": "Red/black grape skin",
+        "note": "Pigments"
+      }
+    ],
+    "medicinal_uses": [
+      "Grape seed extract used for venous insufficiency symptoms in some countries",
+      "Resveratrol studied for cardiovascular/metabolic effects; clinical evidence is inconclusive",
+      "Raisins traditionally used as a mild laxative food"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly extracted from grape",
+      "Grape seed extract and resveratrol supplements",
+      "Cream of tartar (potassium bitartrate) from winemaking — food/pharma excipient",
+      "Wine is a beverage, not a medicine; alcohol carries health risks"
+    ],
+    "safety_notes": [
+      "Grapes and raisins are toxic to dogs — keep away from pets",
+      "Grape seed extract may interact with blood thinners",
+      "Alcohol: avoid in pregnancy and with many medicines"
+    ],
+    "care": {
+      "watering": "Deep, infrequent watering once established; avoid overhead wetting",
+      "sunlight": "Full sun 7-8+ hours; needs a strong trellis/pergola — good for rooftop shade",
+      "soil": "Well-draining soil pH 5.5-7.0; tolerates poor soil better than rich wet soil",
+      "fertilizer": "Light feeding: compost in spring; excess nitrogen = leaves, not fruit",
+      "pruning": "Hard winter prune to 2-3 buds per spur; summer-remove excess shoots for airflow",
+      "common_problems": "Powdery/downy mildew, black rot, birds and wasps at ripening",
+      "harvest": "Taste-test: grapes do not ripen after picking, so harvest fully sweet"
+    }
+  },
+  "Orange": {
+    "plant": "Orange",
+    "scientific_name": "Citrus × sinensis",
+    "family": "Rutaceae",
+    "origin": "Southeast Asia (pomelo × mandarin hybrid)",
+    "description": "Sweet citrus tree; fruit, peel oil and juice are all commercially important.",
+    "compounds": [
+      {
+        "name": "Hesperidin",
+        "part": "Peel, pith, membranes",
+        "note": "Flavanone glycoside; basis of venotonic products"
+      },
+      {
+        "name": "Vitamin C",
+        "part": "Fruit juice",
+        "note": "Essential vitamin, antioxidant"
+      },
+      {
+        "name": "Limonene",
+        "part": "Peel oil",
+        "note": "Main aroma compound; solvent and fragrance"
+      },
+      {
+        "name": "Naringin (small amounts)",
+        "part": "Peel, membranes",
+        "note": "Bitter flavanone (much higher in grapefruit)"
+      },
+      {
+        "name": "Folate & potassium",
+        "part": "Fruit",
+        "note": "B-vitamin and mineral"
+      }
+    ],
+    "medicinal_uses": [
+      "Hesperidin/diosmin combinations used for chronic venous insufficiency and haemorrhoid symptoms in many countries",
+      "Vitamin C prevents/treats scurvy; citrus fruit is a classic source",
+      "Orange peel traditionally used as a digestive bitter"
+    ],
+    "medicines_products": [
+      "Diosmin + hesperidin tablets (diosmin is made semi-synthetically from hesperidin extracted from citrus peel)",
+      "Vitamin C supplements (usually synthesised, not extracted from oranges)",
+      "Orange oil — flavouring, fragrance and some topical preparations"
+    ],
+    "safety_notes": [
+      "Peel oils can cause photosensitivity on skin in sunlight",
+      "Citrus juice can worsen acid reflux; grapefruit (not sweet orange) is the major drug-interaction citrus",
+      "High juice intake = high sugar; whole fruit is healthier"
+    ],
+    "care": {
+      "watering": "Water when top soil dries; pots need regular watering, never waterlogged",
+      "sunlight": "Full sun 6-8 hours; protect from cold wind",
+      "soil": "Well-draining citrus mix pH 6.0-7.0; large pot with drainage holes",
+      "fertilizer": "Citrus fertiliser (with magnesium/iron) little and often in growing season",
+      "pruning": "Light shaping; remove suckers below graft and dead wood",
+      "common_problems": "Citrus leaf miner, aphids, scale, greening disease (HLB) — remove badly infected trees",
+      "harvest": "Pick when fully orange and heavy for size; fruit stores well on the tree"
+    }
+  },
+  "Peach": {
+    "plant": "Peach",
+    "scientific_name": "Prunus persica",
+    "family": "Rosaceae",
+    "origin": "China",
+    "description": "Warm-climate stone fruit with fuzzy skin; needs winter chill hours depending on variety.",
+    "compounds": [
+      {
+        "name": "Chlorogenic & neochlorogenic acids",
+        "part": "Fruit flesh",
+        "note": "Main phenolic antioxidants"
+      },
+      {
+        "name": "Catechin",
+        "part": "Fruit, skin",
+        "note": "Flavanol antioxidant"
+      },
+      {
+        "name": "Beta-carotene",
+        "part": "Yellow flesh",
+        "note": "Provitamin A carotenoid"
+      },
+      {
+        "name": "Potassium & vitamin C",
+        "part": "Fruit",
+        "note": "Mineral and vitamin"
+      },
+      {
+        "name": "Amygdalin",
+        "part": "Kernel inside pit",
+        "note": "Cyanogenic compound — toxic in quantity"
+      }
+    ],
+    "medicinal_uses": [
+      "Peach leaf/kernel used in some traditional systems; safety/efficacy not established",
+      "Fruit eaten for fibre, potassium and antioxidants as part of diet"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly derived from peach",
+      "Peach extract in cosmetics and supplements",
+      "Amygdalin/'laetrile' products are NOT approved cancer medicines and can cause cyanide poisoning"
+    ],
+    "safety_notes": [
+      "Do not eat peach kernels — amygdalin can release cyanide",
+      "Peach allergy can cross-react with birch pollen"
+    ],
+    "care": {
+      "watering": "Consistent watering while fruit swells; reduce slightly before harvest for flavour",
+      "sunlight": "Full sun 6-8 hours; shelter from late frost",
+      "soil": "Well-draining loam pH 6.0-7.0; dwarf varieties for large rooftop pots",
+      "fertilizer": "Balanced fertiliser in spring; compost mulch",
+      "pruning": "Prune to an open 'vase' shape in late winter; thin fruit to one per 15 cm for size",
+      "common_problems": "Peach leaf curl, brown rot, aphids, oriental fruit moth",
+      "harvest": "Pick when background colour turns creamy and fruit gives slightly; ripens off tree"
+    }
+  },
+  "Pepper, bell": {
+    "plant": "Pepper, bell",
+    "scientific_name": "Capsicum annuum",
+    "family": "Solanaceae",
+    "origin": "Central and South America",
+    "description": "Sweet pepper with almost no heat; red/yellow/orange types are ripe forms of green peppers.",
+    "compounds": [
+      {
+        "name": "Vitamin C",
+        "part": "Fruit",
+        "note": "Very high — red peppers exceed oranges per 100 g"
+      },
+      {
+        "name": "Capsanthin",
+        "part": "Red ripe fruit",
+        "note": "Red carotenoid pigment, antioxidant"
+      },
+      {
+        "name": "Lutein & beta-carotene",
+        "part": "Fruit",
+        "note": "Eye-health carotenoids"
+      },
+      {
+        "name": "Capsaicinoids (trace in sweet types)",
+        "part": "Placenta/seeds area",
+        "note": "Heat compounds; high only in chilli varieties of Capsicum"
+      }
+    ],
+    "medicinal_uses": [
+      "Capsaicin (from hot Capsicum species, not sweet bell pepper) is used topically for nerve/muscle pain",
+      "Bell pepper itself is a nutritious food, not a medicine"
+    ],
+    "medicines_products": [
+      "Capsaicin creams and high-dose capsaicin patches (derived from hot chillies / synthesised)",
+      "Paprika oleoresin — natural food colourant from red Capsicum",
+      "No medicine is made specifically from sweet bell pepper"
+    ],
+    "safety_notes": [
+      "Hot Capsicum products irritate skin/eyes — wash hands after handling chillies",
+      "Pepper allergy is possible (nightshade family)"
+    ],
+    "care": {
+      "watering": "Even moisture; pots dry fast — water daily in hot weather, mulch well",
+      "sunlight": "Full sun 6-8 hours; loves rooftop heat",
+      "soil": "Rich, well-draining mix pH 6.0-6.8; 10-15L pot per plant",
+      "fertilizer": "Tomato/vegetable fertiliser every 2 weeks once flowering; calcium prevents blossom-end rot",
+      "pruning": "Pinch first flowers for stronger plants (optional); support heavy branches",
+      "common_problems": "Aphids, whitefly, bacterial spot, blossom-end rot (irregular watering)",
+      "harvest": "Pick green or leave to ripen red/yellow for sweetness and more vitamin C"
+    }
+  },
+  "Potato": {
+    "plant": "Potato",
+    "scientific_name": "Solanum tuberosum",
+    "family": "Solanaceae",
+    "origin": "Andes mountains, South America",
+    "description": "Starchy tuber staple; rooftop grow-bags work well if watered consistently.",
+    "compounds": [
+      {
+        "name": "Starch",
+        "part": "Tuber",
+        "note": "Energy store; major excipient"
+      },
+      {
+        "name": "Vitamin C & potassium",
+        "part": "Tuber",
+        "note": "Important nutrients, partly lost in cooking water"
+      },
+      {
+        "name": "Chlorogenic acid",
+        "part": "Tuber, skin",
+        "note": "Phenolic antioxidant"
+      },
+      {
+        "name": "Glycoalkaloids (solanine, chaconine)",
+        "part": "Green skin, sprouts, leaves",
+        "note": "Natural toxins — the reason green potatoes are unsafe"
+      },
+      {
+        "name": "Resistant starch",
+        "part": "Cooked-and-cooled potato",
+        "note": "Fermentable fibre for gut microbes"
+      }
+    ],
+    "medicinal_uses": [
+      "Potato starch used as a demulcent/excipient; raw potato juice is a folk remedy without good evidence",
+      "No therapeutic use is recommended for solanine — it is a poison, studied only in research"
+    ],
+    "medicines_products": [
+      "Potato starch — tablet disintegrant/binder and food thickener",
+      "Potato-based vodka and industrial alcohol",
+      "No major approved medicine is derived from potato"
+    ],
+    "safety_notes": [
+      "Never eat green or heavily sprouted potatoes (solanine poisoning: nausea, headache)",
+      "Leaves, stems and berries are toxic — only the tuber is food",
+      "Store tubers in the dark to prevent greening"
+    ],
+    "care": {
+      "watering": "Keep evenly moist, especially when tubers form; grow-bags need frequent watering",
+      "sunlight": "Full sun 6+ hours",
+      "soil": "Loose, well-draining mix pH 5.0-6.5; earth up / add mix as stems grow",
+      "fertilizer": "Compost + potato/vegetable fertiliser at planting; avoid excess nitrogen late",
+      "pruning": "No pruning; hill up soil around stems to protect tubers from light",
+      "common_problems": "Late blight (destroy infected foliage), early blight, aphids, potato beetle",
+      "harvest": "Harvest after foliage yellows/dies back; cure skins in shade before storage"
+    }
+  },
+  "Raspberry": {
+    "plant": "Raspberry",
+    "scientific_name": "Rubus idaeus",
+    "family": "Rosaceae",
+    "origin": "Europe and northern Asia",
+    "description": "Cane fruit; primocane (autumn) types are easiest in pots. Leaves are used in herbal teas.",
+    "compounds": [
+      {
+        "name": "Ellagitannins / ellagic acid",
+        "part": "Fruit, seeds",
+        "note": "Polyphenols studied for anti-inflammatory effects"
+      },
+      {
+        "name": "Anthocyanins",
+        "part": "Fruit",
+        "note": "Red pigments, antioxidants"
+      },
+      {
+        "name": "Raspberry ketone",
+        "part": "Fruit (trace amounts)",
+        "note": "Aroma compound; supplements are usually synthetic, evidence for weight loss is weak"
+      },
+      {
+        "name": "Tannins & fragarine",
+        "part": "Leaves",
+        "note": "Basis of traditional raspberry-leaf tea"
+      },
+      {
+        "name": "Vitamin C & fibre",
+        "part": "Fruit",
+        "note": "Nutrients; seeds add fibre"
+      }
+    ],
+    "medicinal_uses": [
+      "Raspberry leaf tea traditionally used in late pregnancy and for menstrual discomfort — evidence is limited, consult a clinician in pregnancy",
+      "Fruit polyphenols studied for metabolic health"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly derived from raspberry",
+      "Raspberry leaf tea and raspberry ketone supplements (weak evidence)",
+      "Natural flavourings"
+    ],
+    "safety_notes": [
+      "Pregnancy: raspberry leaf preparations should only be used with medical advice",
+      "Ketone supplements may interact with stimulants/blood-pressure medicines"
+    ],
+    "care": {
+      "watering": "Consistent moisture; mulch heavily — roots are shallow",
+      "sunlight": "Full sun to light shade; afternoon shade helps in hot climates",
+      "soil": "Rich, well-draining, slightly acidic soil pH 5.5-6.5; large pot",
+      "fertilizer": "Compost in spring; balanced fertiliser after fruiting",
+      "pruning": "Cut fruited canes to ground; tie in new canes; autumn types: cut all canes in winter",
+      "common_problems": "Cane blight, aphids (virus spread), birds, grey mould in wet weather",
+      "harvest": "Pick ripe berries every 1-2 days; they do not ripen after picking"
+    }
+  },
+  "Soybean": {
+    "plant": "Soybean",
+    "scientific_name": "Glycine max",
+    "family": "Fabaceae (legume family)",
+    "origin": "East Asia (China)",
+    "description": "Protein/oil legume; fixes nitrogen. Eaten as tofu, soy milk, edamame, tempeh and oil.",
+    "compounds": [
+      {
+        "name": "Isoflavones (genistein, daidzein)",
+        "part": "Beans",
+        "note": "Phytoestrogens; most researched soy compounds"
+      },
+      {
+        "name": "Soy protein",
+        "part": "Beans",
+        "note": "Complete plant protein"
+      },
+      {
+        "name": "Lecithin (phosphatidylcholine)",
+        "part": "Beans/oil processing",
+        "note": "Emulsifier used in foods and medicines"
+      },
+      {
+        "name": "Phytosterols & saponins",
+        "part": "Beans",
+        "note": "Cholesterol-lowering plant compounds"
+      },
+      {
+        "name": "Vitamin K & folate",
+        "part": "Beans",
+        "note": "Micronutrients"
+      }
+    ],
+    "medicinal_uses": [
+      "Soy foods studied for cholesterol lowering (soy protein health claims in some countries)",
+      "Isoflavone supplements marketed for menopausal symptoms; evidence is mixed",
+      "Genistein is an active research compound (kinase inhibitor) but not an approved drug"
+    ],
+    "medicines_products": [
+      "Soy lecithin — emulsifier in foods, capsules and some IV lipid emulsions",
+      "Soybean oil — component of parenteral nutrition (IV feeding) emulsions",
+      "Isoflavone supplements",
+      "Soy protein isolate in medical nutrition products"
+    ],
+    "safety_notes": [
+      "Soy is a major allergen — check labels",
+      "Soy can reduce levothyroxine absorption; separate timing and monitor thyroid levels",
+      "High-dose isoflavone supplements: caution with hormone-sensitive conditions"
+    ],
+    "care": {
+      "watering": "Even moisture at flowering/pod-fill; pots need daily checks in heat",
+      "sunlight": "Full sun 6-8 hours; warm season crop",
+      "soil": "Well-draining soil pH 6.0-7.0; inoculant helps nitrogen fixation",
+      "fertilizer": "Little nitrogen needed (fixes its own); compost + phosphorus/potassium",
+      "pruning": "No pruning; support tall varieties",
+      "common_problems": "Aphids, bean beetles, rust, mosaic virus",
+      "harvest": "Edamame: pick plump green pods; dry beans: harvest when pods rattle"
+    }
+  },
+  "Squash": {
+    "plant": "Squash",
+    "scientific_name": "Cucurbita pepo / C. maxima / C. moschata",
+    "family": "Cucurbitaceae",
+    "origin": "The Americas",
+    "description": "Summer squash (zucchini) and winter squash/pumpkins; vigorous vines suit rooftop trellises.",
+    "compounds": [
+      {
+        "name": "Beta-carotene & lutein",
+        "part": "Orange flesh",
+        "note": "Provitamin A and eye carotenoids"
+      },
+      {
+        "name": "Cucurbitacins",
+        "part": "Fruit (bitter types), leaves",
+        "note": "Bitter toxins — cause of 'toxic squash' poisoning"
+      },
+      {
+        "name": "Phytosterols & zinc",
+        "part": "Seeds",
+        "note": "Basis of pumpkin-seed products"
+      },
+      {
+        "name": "Polysaccharides",
+        "part": "Fruit flesh",
+        "note": "Studied for blood-sugar effects in animals"
+      }
+    ],
+    "medicinal_uses": [
+      "Pumpkin seed oil/extract marketed for prostate (BPH) symptoms; evidence is limited",
+      "Seeds traditionally used against intestinal worms in folk medicine"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly derived from squash",
+      "Pumpkin seed oil capsules and seed snacks",
+      "Cucurbitacins are research compounds only (toxic)"
+    ],
+    "safety_notes": [
+      "If a squash tastes intensely bitter, spit it out and discard it — cucurbitacin poisoning can be severe",
+      "Seed supplements may interact with diuretics/blood-pressure medicines"
+    ],
+    "care": {
+      "watering": "Water deeply at base; mulch; avoid wet leaves (mildew)",
+      "sunlight": "Full sun 6-8 hours; give vines room or a trellis",
+      "soil": "Very rich, well-draining mix pH 6.0-7.0; large pot/grow bag",
+      "fertilizer": "Heavy feeder: compost + vegetable fertiliser every 2-3 weeks",
+      "pruning": "Train vines, remove mildewed leaves; hand-pollinate if bees are scarce",
+      "common_problems": "Powdery mildew, squash vine borer, aphids, blossom-end rot",
+      "harvest": "Summer squash young and tender; winter squash when rind resists a fingernail"
+    }
+  },
+  "Strawberry": {
+    "plant": "Strawberry",
+    "scientific_name": "Fragaria × ananassa",
+    "family": "Rosaceae",
+    "origin": "Hybrid of American species, bred in Europe",
+    "description": "Shallow-rooted perennial fruit; excellent for rooftop pots, towers and hanging baskets.",
+    "compounds": [
+      {
+        "name": "Pelargonidin anthocyanins",
+        "part": "Fruit",
+        "note": "Main red pigment, antioxidant"
+      },
+      {
+        "name": "Ellagic acid / ellagitannins",
+        "part": "Fruit, seeds",
+        "note": "Polyphenols studied for anti-inflammatory effects"
+      },
+      {
+        "name": "Vitamin C & folate",
+        "part": "Fruit",
+        "note": "High vitamin C per serving"
+      },
+      {
+        "name": "Fisetin",
+        "part": "Fruit",
+        "note": "Flavonol studied in ageing research (preclinical)"
+      }
+    ],
+    "medicinal_uses": [
+      "Strawberry powder/extract studied for cardiometabolic markers; no approved therapeutic use",
+      "Leaves traditionally brewed as a mild astringent tea"
+    ],
+    "medicines_products": [
+      "No major approved medicine is directly derived from strawberry",
+      "Freeze-dried strawberry powder and extract supplements",
+      "Natural flavourings and cosmetics"
+    ],
+    "safety_notes": [
+      "Strawberry allergy is fairly common (birch-pollen cross-reaction)",
+      "Wash fruit well; soft fruit spoils and moulds quickly"
+    ],
+    "care": {
+      "watering": "Keep evenly moist — shallow roots dry out fast; water at base, not on fruit",
+      "sunlight": "Full sun 6+ hours for sweetest fruit",
+      "soil": "Rich, well-draining, slightly acidic mix pH 5.5-6.5; strawberry pots/towers",
+      "fertilizer": "Balanced fertiliser little and often; too much nitrogen = leaves, soft fruit",
+      "pruning": "Remove runners for bigger fruit (or pot them up as free plants); clear old leaves",
+      "common_problems": "Grey mould (botrytis), slugs, birds, aphids — mulch with straw to keep fruit clean",
+      "harvest": "Pick fully red with green cap; harvest in morning, eat soon"
+    }
+  },
+  "Tomato": {
+    "plant": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "family": "Solanaceae",
+    "origin": "Western South America (Andes), domesticated in Mexico",
+    "description": "Warm-season fruit vegetable; the most common rooftop crop and the model's most-confused classes.",
+    "compounds": [
+      {
+        "name": "Lycopene",
+        "part": "Red ripe fruit, skin",
+        "note": "Carotenoid antioxidant; concentrated in cooked tomato products"
+      },
+      {
+        "name": "Beta-carotene & vitamin C",
+        "part": "Fruit",
+        "note": "Provitamin A and vitamin"
+      },
+      {
+        "name": "Chlorogenic acid",
+        "part": "Fruit",
+        "note": "Phenolic antioxidant"
+      },
+      {
+        "name": "Naringenin chalcone",
+        "part": "Peel",
+        "note": "Flavonoid studied for anti-inflammatory effects"
+      },
+      {
+        "name": "Tomatine",
+        "part": "Leaves, green fruit",
+        "note": "Glycoalkaloid — toxic; leaves are not food"
+      },
+      {
+        "name": "Potassium",
+        "part": "Fruit",
+        "note": "Mineral for blood pressure"
+      }
+    ],
+    "medicinal_uses": [
+      "Lycopene-rich diets associated with prostate/cardiovascular health in observational studies",
+      "Water-soluble tomato concentrate (Fruitflow) has an EU health claim for platelet function",
+      "No tomato product treats disease; evidence is nutritional, not pharmaceutical"
+    ],
+    "medicines_products": [
+      "Lycopene supplements and tomato extract capsules",
+      "Fruitflow tomato concentrate (antiplatelet food supplement in some markets)",
+      "No major approved medicine is directly derived from tomato"
+    ],
+    "safety_notes": [
+      "Leaves/stems and unripe green fruit contain tomatine — do not eat in quantity",
+      "Tomato can trigger reflux and nightshade allergy in some people",
+      "Lycopene supplements may interact with blood thinners"
+    ],
+    "care": {
+      "watering": "Deep, consistent watering at base; irregular watering causes blossom-end rot and cracking",
+      "sunlight": "Full sun 6-8+ hours; loves rooftop heat, needs staking/cage",
+      "soil": "Rich, well-draining mix pH 6.0-6.8; minimum 15-20L pot per plant",
+      "fertilizer": "Tomato fertiliser (higher potassium) weekly once flowering; calcium + even water prevents blossom-end rot",
+      "pruning": "Remove side shoots (suckers) on indeterminate types; remove lower leaves for airflow",
+      "common_problems": "Early/late blight, leaf mould, whitefly, aphids, blossom-end rot — water soil, not leaves",
+      "harvest": "Pick when fully coloured but firm; ripens further indoors with a banana nearby"
+    }
+  }
+}

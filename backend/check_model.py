@@ -72,15 +72,10 @@ def main() -> int:
     if keras.is_file():
         ok = check_keras_zip(keras)
     elif double_ext.is_file():
-        print("  [!] File-tar nam cnn_best.keras.zip hoye ache — ekta .zip beshi.")
-        if check_keras_zip(double_ext):
-            answer = input("      Ekhon-i rename kore cnn_best.keras baniye dibo? [y/N] ")
-            if answer.strip().lower() == "y":
-                double_ext.rename(keras)
-                print("  [OK] Rename hoye geche: cnn_best.keras")
-                ok = True
-            else:
-                print("      Tahole nije chalao:  ren models\\cnn_best.keras.zip cnn_best.keras")
+        # Backend ekhon .keras.zip nam-eo load kore, rename lagbe na.
+        print("  [OK] cnn_best.keras.zip ache — backend eta nijei load kore,")
+        print("       rename korar dorkar nai.")
+        ok = check_keras_zip(double_ext)
     elif folder.is_dir() and KERAS_PARTS <= {p.name for p in folder.iterdir()}:
         print("  [OK] cnn_best\\ folder-e 3-ta file ache — backend eta nijei load korte pare.")
         ok = True

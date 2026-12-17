@@ -190,3 +190,13 @@ def test_disease_info_returns_all_38():
     late = info["Tomato___Late_blight"]
     assert late["plant"] == "Tomato"
     assert late["treatment"]["organic"] and late["treatment"]["chemical"]
+
+
+def test_find_model_path_accepts_keras_zip(tmp_path):
+    # Kaggle/Windows double extension: cnn_best.keras.zip must be found
+    # as-is, without the user renaming anything.
+    (tmp_path / "cnn_best.keras.zip").write_bytes(b"fake")
+    assert model_loader._find_model_path(tmp_path).name == "cnn_best.keras.zip"
+    # A properly named file still wins when both exist.
+    (tmp_path / "cnn_best.keras").write_bytes(b"fake")
+    assert model_loader._find_model_path(tmp_path).name == "cnn_best.keras"

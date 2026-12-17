@@ -29,3 +29,7 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local accounts / My Garden database (created on first run)
+backend/*.db
+*.db-journal
