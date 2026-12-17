@@ -160,6 +160,7 @@ table.compounds th{background:var(--green-50)}
 .library-group h3{margin:0 0 10px;color:var(--green-800)}
 
 /* ---------- modal / toast / footer ---------- */
+.modal-backdrop[hidden]{display:none!important}
 .modal-backdrop{position:fixed;inset:0;background:rgba(10,30,18,.55);z-index:60;
   display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto}
 .modal{background:#fff;border-radius:20px;max-width:760px;width:100%;
